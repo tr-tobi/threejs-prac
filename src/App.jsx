@@ -2,6 +2,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Edges, OrbitControls, useTexture, Stars, KeyboardControls, useKeyboardControls } from '@react-three/drei'
 import { useRef } from 'react'
 import { AdditiveBlending, BackSide } from 'three'
+import { planetData, Planet } from './data'
 
 import './App.css'
 
@@ -33,40 +34,20 @@ function MovingStars() {
     return <Stars radius={50} count={5000} factor={4} fade />;
 }
 
-function Earth() {
-  const axialTilt = (23.5 * Math.PI) / 180
-  const colorMap = useTexture('src/assets/earthmap.jpg')
+function Sun() {
+  const colorMap = useTexture('src/assets/sunmap.jpg');
   const meshRef = useRef(null)
-
+  
   useFrame((state, delta) => {
     meshRef.current.rotation.y += 0.2 * delta
   })
-
   return (
-    <group rotation={[0, 0, -axialTilt]}> 
-      <mesh ref={meshRef}>
-        <mesh>
-          <sphereGeometry args={[2.08, 64, 64]} />
-          <meshBasicMaterial
-            color="#4da6ff"
-            transparent
-            opacity={0.12}
-            blending={AdditiveBlending}
-            side={BackSide}
-            depthWrite={false}
-          />
-        </mesh>
-        <sphereGeometry args={[2, 64, 64]} />
-        <meshStandardMaterial
-          map={colorMap}
-          emissive="#123b66"
-          emissiveIntensity={0.2}
-        />
-        <Edges color="#1f2937" />
+    <mesh ref={meshRef} position={[0, 0, 0]}>
+      <sphereGeometry args={[3, 48, 48]} />
+      <meshBasicMaterial map={colorMap} />
       </mesh>
-    </group>
   )
-}
+} 
 
 function Moon() {
   const colorMap = useTexture('src/assets/moonmap.png')
@@ -113,11 +94,12 @@ function App() {
           <color attach="background" args={['#000000']} />
           <ambientLight intensity={1} />
           <directionalLight color="white" position={[0, 0, 5]} />
-          <Earth />
+          <Sun />
+          {planetData.map((planet) => (
+            <Planet key={planet.name} planet={planet} />
+          ))}
           <MovingStars />
-          <Moon />
-          <RocketShip />
-          <OrbitControls enableDamping enablePlan={false} minPolarAngle={0.2} maxPolarAngle={Math.PI/ 2 - 0.1} />
+          <OrbitControls enableDamping enablePan={false} minPolarAngle={0.2} maxPolarAngle={Math.PI/ 2 - 0.1} />
         </Canvas>
       </KeyboardControls>
     </div>
