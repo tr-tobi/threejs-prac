@@ -1,7 +1,7 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Edges, OrbitControls, useTexture, Stars, KeyboardControls, useKeyboardControls } from '@react-three/drei'
-import { useRef } from 'react'
-import { AdditiveBlending, BackSide } from 'three'
+import { useEffect, useRef, useState } from 'react'
+import { AdditiveBlending, BackSide, Vector3 } from 'three'
 import { planetData, Planet } from './data'
 
 import './App.css'
@@ -19,6 +19,39 @@ const keyboardMap = [
   { name: Controls.left, keys: ['ArrowLeft', 'KeyA'] },
   { name: Controls.right, keys: ['ArrowRight', 'KeyD'] },
 ]
+
+function CameraFollower({ target, controlsRef }) {
+  const { camera } = useThree()
+  const previousPosition = useRef(new Vector3())
+  const currentPosition = useRef(new Vector3())
+  const deltaPosition = useRef(new Vector3())
+
+  useEffect(() => {
+    if (!target || !controlsRef.current) return
+
+    target.getWorldPosition(previousPosition.current)
+    camera.position.set(
+      previousPosition.current.x,
+      previousPosition.current.y + 2,
+      previousPosition.current.z + 5
+    )
+    controlsRef.current.target.copy(previousPosition.current)
+    controlsRef.current.update()
+  }, [camera, controlsRef, target])
+
+  useFrame(() => {
+    if (!target || !controlsRef.current) return
+
+    target.getWorldPosition(currentPosition.current)
+    deltaPosition.current.subVectors(currentPosition.current, previousPosition.current)
+    camera.position.add(deltaPosition.current)
+    controlsRef.current.target.add(deltaPosition.current)
+    controlsRef.current.update()
+    previousPosition.current.copy(currentPosition.current)
+  })
+
+  return null
+}
 
 function MovingStars() {
     const starsRef = useRef(null);
@@ -87,19 +120,23 @@ function RocketShip() {
 }
 
 function App() {
+  const [focusedPlanet, setFocusedPlanet] = useState(null)
+  const controlsRef = useRef(null)
+
   return (
     <div id="center">
       <KeyboardControls map={keyboardMap}>
-        <Canvas camera={{ position: [0, 0, 10], fov: 75 }}>
+        <Canvas camera={{ position: [20, 5, 20], fov: 75 }}>
           <color attach="background" args={['#000000']} />
           <ambientLight intensity={1} />
           <directionalLight color="white" position={[0, 0, 5]} />
           <Sun />
           {planetData.map((planet) => (
-            <Planet key={planet.name} planet={planet} />
+            <Planet key={planet.name} planet={planet} setFocusedPlanet={setFocusedPlanet} />
           ))}
+          <CameraFollower target={focusedPlanet} controlsRef={controlsRef} />
           <MovingStars />
-          <OrbitControls enableDamping enablePan={false} minPolarAngle={0.2} maxPolarAngle={Math.PI/ 2 - 0.1} />
+          <OrbitControls ref={controlsRef} enableDamping enablePan={false} minPolarAngle={0.2} maxPolarAngle={Math.PI/ 2 - 0.1} />
         </Canvas>
       </KeyboardControls>
     </div>

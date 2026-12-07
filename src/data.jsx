@@ -1,7 +1,6 @@
 import { useTexture, Line } from '@react-three/drei'
 import { useRef, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-
 import mercuryMap from './assets/mercurymap.jpg'
 import venusMap from './assets/venusmap.jpg'
 import earthMap from './assets/earthmap.jpg'
@@ -79,7 +78,7 @@ export const planetData = [
   },
 ]
 
-export function Planet({ planet }) {
+export function Planet({ planet, setFocusedPlanet }) {
     const colorMap = useTexture(planet.texture)
     const meshRef = useRef(null);
     const orbitRef = useRef(null);
@@ -96,20 +95,23 @@ export function Planet({ planet }) {
         return pts;
     }, [planet.position]);
 
+    const handleCameraFocus = () => {
+        setFocusedPlanet(meshRef.current)
+        console.log(`Focusing on ${planet.name}`);
+    };
+
     useFrame((state, delta) => {
         meshRef.current.rotation.y += planet.rotationSpeed * delta;
         orbitRef.current.rotation.y += planet.orbitSpeed * delta;
     })
 
     return (
-        
        <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
         <Line points={points} color="white" lineWidth={0.3} />
-            <mesh ref={meshRef} position={planet.position}>
+            <mesh style={{ cursor: 'pointer' }} ref={meshRef} position={planet.position} onClick={handleCameraFocus} onPointerOver={() =>document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = ""}>
                 <sphereGeometry args={[planet.size, 32, 32]} />
                 <meshStandardMaterial map={colorMap} />
             </mesh>
        </group>
-       
     )
 }
