@@ -1,5 +1,5 @@
-import { useTexture, Line } from "@react-three/drei";
-import { useRef, useMemo } from "react";
+import { useTexture, Line, Html } from "@react-three/drei";
+import { useRef, useMemo, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import mercuryMap from "./assets/mercurymap.jpg";
 import venusMap from "./assets/venusmap.jpg";
@@ -83,6 +83,7 @@ export function Planet({ planet, setFocusedPlanet }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
+  const [hovered, setHovered] = useState(false)
 
   const points = useMemo(() => {
     const pts = [];
@@ -110,19 +111,30 @@ export function Planet({ planet, setFocusedPlanet }) {
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
   });
 
+  const handleHovered = () => {
+    setHovered(!hovered);
+    if (hovered === true) {
+        document.body.style.cursor = ""
+      } else {
+          document.body.style.cursor = "pointer"
+      }
+  }
+
   return (
     <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
       <Line points={points} color="white" lineWidth={0.3} />
       <mesh
-        style={{ cursor: "pointer" }}
         ref={meshRef}
         position={planet.position}
         onClick={handleCameraFocus}
-        onPointerOver={() => (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "")}
+        onPointerOver={handleHovered}
+        onPointerOut={handleHovered}
       >
         <sphereGeometry args={[planet.size, 32, 32]} />
         <meshStandardMaterial map={colorMap} />
+        <Html style={{"display": hovered ? "block": "none"}} position={[0, 1, 0]}>
+          <div className="label">{planet.name}</div>
+        </Html>
       </mesh>
       {planet.name === "Saturn" ||
       planet.name === "Jupiter" ||
