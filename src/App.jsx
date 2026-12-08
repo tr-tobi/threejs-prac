@@ -72,7 +72,7 @@ function Sun() {
   const meshRef = useRef(null)
   
   useFrame((state, delta) => {
-    meshRef.current.rotation.y += 0.2 * delta
+    meshRef.current.rotation.y += 0.38 * delta
   })
   return (
     <mesh ref={meshRef} position={[0, 0, 0]}>
