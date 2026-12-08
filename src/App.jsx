@@ -131,6 +131,8 @@ function RocketShip() {
 function App() {
   const [focusedPlanet, setFocusedPlanet] = useState(null);
   const controlsRef = useRef(null);
+  const [currentPlanet, setCurrentPlanet] = useState([]);
+
 
   return (
     <div id="center">
@@ -145,6 +147,7 @@ function App() {
               key={planet.name}
               planet={planet}
               setFocusedPlanet={setFocusedPlanet}
+              setCurrentPlanet={setCurrentPlanet}
             />
           ))}
           <CameraFollower target={focusedPlanet} controlsRef={controlsRef} />
@@ -158,6 +161,17 @@ function App() {
           />
         </Canvas>
       </KeyboardControls>
+      <div className="overlay">
+        <h1 className="title">The Solar System</h1>
+      </div>
+      <div className="planetCard" style={{"display" : currentPlanet.length === 0 ? "none" : "block"}}>
+          <h3><span className="yellow">Name:</span> {currentPlanet[0]?.name || "Neptune"}</h3>
+          <h3><span className="yellow">Mass:</span> {currentPlanet[0]?.mass || 0.0537} Jupiter Masses</h3>
+          <h3><span className="yellow">Period:</span> {currentPlanet[0]?.period || 59800}</h3>
+          <h3><span className="yellow">Semi Major Axis:</span> {currentPlanet[0]?.semi_major_axis || 30.07} AU</h3>
+          <h3><span className="yellow">Temperature:</span> {currentPlanet[0]?.temperature || 72} Kelvin</h3>
+          <h3><span className="yellow">Distance From Earth:</span> {currentPlanet[0]?.distance_light_year || 0.000478} light-years</h3>
+      </div>
     </div>
   );
 }

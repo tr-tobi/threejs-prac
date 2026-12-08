@@ -79,13 +79,11 @@ export const planetData = [
   },
 ];
 
-export function Planet({ planet, setFocusedPlanet }) {
+export function Planet({ planet, setFocusedPlanet, setCurrentPlanet }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const [hovered, setHovered] = useState(false);
-
-  const [planetData, setPlanetData] = useState("");
 
   const points = useMemo(() => {
     const pts = [];
@@ -132,14 +130,13 @@ export function Planet({ planet, setFocusedPlanet }) {
           "Content-Type": "application/json",
         },
       });
-      
+
       if (!response.ok) {
         throw new Error(`Error: ${response.status}`);
       }
 
       const data = await response.json();
-      setPlanetData(data);
-      console.log(data);
+      setCurrentPlanet(data);
     } catch (error) {
       console.error("Failed to fetch data:", error);
     }

@@ -17,6 +17,42 @@
   }
 }
 
+.overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.title {
+  font-size: 2rem;
+  color: white;
+  font-family: "Orbitron";
+}
+
+.yellow {
+  color: yellow;
+}
+
+.planetCard {
+  display: flex; 
+  position: absolute;
+  top: 100px;
+  left: 10px;
+  padding: 1rem;
+  flex-direction: column;
+  text-align: left;
+  border: 1px solid yellow;
+  line-height: 0.1rem;
+  border-radius: 1rem;
+  background-color: rgba(33, 33, 150, 1);
+}
+
+.planetCard > h3 {
+  color: white;
+  font-family: "Orbitron";
+
+}
+
 .label {
   color: white;
   background-color: black;
