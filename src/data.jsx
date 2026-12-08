@@ -1,5 +1,5 @@
 import { useTexture, Line, Html } from "@react-three/drei";
-import { useRef, useMemo, useState } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import mercuryMap from "./assets/mercurymap.jpg";
 import venusMap from "./assets/venusmap.jpg";
@@ -31,7 +31,7 @@ export const planetData = [
   {
     name: "Earth",
     position: [0, 0, 10],
-    size: 0.40,
+    size: 0.4,
     texture: earthMap,
     axialTilt: (23.5 * Math.PI) / 180,
     orbitSpeed: 0.419,
@@ -40,7 +40,7 @@ export const planetData = [
   {
     name: "Mars",
     position: [12 / Math.sqrt(2), 0, 12 / Math.sqrt(2)],
-    size: 0.30,
+    size: 0.3,
     texture: marsMap,
     orbitSpeed: 0.278,
     rotationSpeed: 2.055,
@@ -51,7 +51,7 @@ export const planetData = [
     size: 1.15,
     texture: jupiterMap,
     orbitSpeed: 0.084,
-    rotationSpeed: 3.210,
+    rotationSpeed: 3.21,
   },
   {
     name: "Saturn",
@@ -83,7 +83,9 @@ export function Planet({ planet, setFocusedPlanet }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
-  const [hovered, setHovered] = useState(false)
+  const [hovered, setHovered] = useState(false);
+
+  const [planetData, setPlanetData] = useState("");
 
   const points = useMemo(() => {
     const pts = [];
@@ -103,7 +105,7 @@ export function Planet({ planet, setFocusedPlanet }) {
 
   const handleCameraFocus = () => {
     setFocusedPlanet(meshRef.current);
-    console.log(`Focusing on ${planet.name}`);
+    fetchPlanetData();
   };
 
   useFrame((state, delta) => {
@@ -114,11 +116,34 @@ export function Planet({ planet, setFocusedPlanet }) {
   const handleHovered = () => {
     setHovered(!hovered);
     if (hovered === true) {
-        document.body.style.cursor = ""
-      } else {
-          document.body.style.cursor = "pointer"
+      document.body.style.cursor = "";
+    } else {
+      document.body.style.cursor = "pointer";
+    }
+  };
+
+  const fetchPlanetData = async () => {
+
+    try {
+      const response = await fetch(`https://api.api-ninjas.com/v1/planets?name=${planet.name}`, {
+        method: "GET",
+        headers: {
+          "X-API-Key": import.meta.env.VITE_API_KEY,
+          "Content-Type": "application/json",
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Error: ${response.status}`);
       }
-  }
+
+      const data = await response.json();
+      setPlanetData(data);
+      console.log(data);
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+    }
+  };
 
   return (
     <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
@@ -132,7 +157,10 @@ export function Planet({ planet, setFocusedPlanet }) {
       >
         <sphereGeometry args={[planet.size, 32, 32]} />
         <meshStandardMaterial map={colorMap} />
-        <Html style={{"display": hovered ? "block": "none"}} position={[0, 1, 0]}>
+        <Html
+          style={{ display: hovered ? "block" : "none" }}
+          position={[0, 1, 0]}
+        >
           <div className="label">{planet.name}</div>
         </Html>
       </mesh>
