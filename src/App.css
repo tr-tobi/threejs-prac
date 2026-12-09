@@ -33,6 +33,32 @@
   color: yellow;
 }
 
+.planetNavigation {
+  display: flex;
+  position: absolute;
+  bottom: 10px;
+  gap: 1rem;
+}
+
+button {
+  color: white;
+  background-color: rgba(33, 33, 150, 0.5);
+  border-color: yellow;
+  font-family: "Orbitron";
+}
+
+.sunNavigation {
+  display: flex;
+  position: absolute;
+  right: 10px;
+  top: 50px;
+}
+
+.sunNavigation> button {
+  width: 10rem;
+  height: 3rem;
+}
+
 .planetCard {
   display: flex; 
   position: absolute;
@@ -44,7 +70,7 @@
   border: 1px solid yellow;
   line-height: 0.1rem;
   border-radius: 1rem;
-  background-color: rgba(33, 33, 150, 1);
+  background-color: rgba(33, 33, 150, 0.5);
 }
 
 .planetCard > h3 {

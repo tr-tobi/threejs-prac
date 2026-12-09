@@ -1,5 +1,5 @@
 import { useTexture, Line, Html } from "@react-three/drei";
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useCallback, useRef, useMemo, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import mercuryMap from "./assets/mercurymap.jpg";
 import venusMap from "./assets/venusmap.jpg";
@@ -79,11 +79,19 @@ export const planetData = [
   },
 ];
 
-export function Planet({ planet, setFocusedPlanet, setCurrentPlanet }) {
+export function Planet({ planet, onPlanetSelect, registerPlanetMesh }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const planetIndex = planetData.indexOf(planet);
+  const registerMesh = useCallback(
+    (mesh) => {
+      meshRef.current = mesh;
+      registerPlanetMesh(planetIndex, mesh);
+    },
+    [planetIndex, registerPlanetMesh],
+  );
 
   const points = useMemo(() => {
     const pts = [];
@@ -102,8 +110,7 @@ export function Planet({ planet, setFocusedPlanet, setCurrentPlanet }) {
   }, [planet.position]);
 
   const handleCameraFocus = () => {
-    setFocusedPlanet(meshRef.current);
-    fetchPlanetData();
+    onPlanetSelect(planetIndex);
   };
 
   useFrame((state, delta) => {
@@ -120,33 +127,11 @@ export function Planet({ planet, setFocusedPlanet, setCurrentPlanet }) {
     }
   };
 
-  const fetchPlanetData = async () => {
-
-    try {
-      const response = await fetch(`https://api.api-ninjas.com/v1/planets?name=${planet.name}`, {
-        method: "GET",
-        headers: {
-          "X-API-Key": import.meta.env.VITE_API_KEY,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setCurrentPlanet(data);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    }
-  };
-
   return (
     <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
       <Line points={points} color="white" lineWidth={0.3} />
       <mesh
-        ref={meshRef}
+        ref={registerMesh}
         position={planet.position}
         onClick={handleCameraFocus}
         onPointerOver={handleHovered}
