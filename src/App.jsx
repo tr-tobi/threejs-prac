@@ -3,11 +3,15 @@ import {
   OrbitControls,
   useTexture,
   Stars,
+  Line
 } from "@react-three/drei";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { Vector3 } from "three";
 import { planetData, Planet } from "./data";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import moonMap from "./assets/moonmap.png";
+import { Bloom, EffectComposer, TiltShift } from "@react-three/postprocessing";
+import { BlendFunction, KernelSize } from "postprocessing";
+import * as THREE from "three";
 
 import "./App.css";
 
@@ -24,7 +28,7 @@ function CameraFollower({ target, controlsRef }) {
     camera.position.set(
       previousPosition.current.x,
       previousPosition.current.y + 2,
-      previousPosition.current.z + 5,
+      previousPosition.current.z + 15,
     );
     controlsRef.current.target.copy(previousPosition.current);
     controlsRef.current.update();
@@ -61,6 +65,43 @@ function MovingStars() {
   return <Stars radius={50} count={5000} factor={4} fade />;
 }
 
+function Moon({ position, scale }) {
+  const meshRef = useRef(null);
+  const orbitRef = useRef(null);
+  const colorMap = useTexture(moonMap);
+
+  const points = useMemo(() => {
+      const pts = [];
+      const segments = 64;
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * 2 * Math.PI;
+        const x =
+          Math.cos(angle) *
+          Math.sqrt(position[0] ** 2 + position[2] ** 2) * scale;
+        const z =
+          Math.sin(angle) *
+          Math.sqrt(position[0] ** 2 + position[2] ** 2) * scale;
+        pts.push([x, 0, z]);
+      }
+      return pts;
+    }, [position]);
+
+  useFrame((_, delta) => {
+    if (orbitRef.current) orbitRef.current.rotation.y += 0.7 * delta;
+    if (meshRef.current) meshRef.current.rotation.y += 0.2 * delta;
+  });
+
+  return (
+    <group ref={orbitRef} position={position}>
+      <Line points={points} color="white" lineWidth={0.1} />
+      <mesh ref={meshRef} position={[0.9, 0, 0]}>
+        <sphereGeometry args={[0.15, 32, 32]} />
+        <meshStandardMaterial side={THREE.DoubleSide} map={colorMap} />
+      </mesh>
+    </group>
+  );
+}
+
 function Sun({ sunMeshRef }) {
   const colorMap = useTexture("src/assets/sunmap.jpg");
 
@@ -70,7 +111,7 @@ function Sun({ sunMeshRef }) {
   return (
     <mesh ref={sunMeshRef} position={[0, 0, 0]}>
       <sphereGeometry args={[3, 48, 48]} />
-      <meshBasicMaterial map={colorMap} />
+      <meshBasicMaterial map={colorMap} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -139,12 +180,27 @@ function App() {
 
   return (
     <div id="center">
-        <Canvas camera={{ position: [20, 5, 20], fov: 75 }}>
+        <Canvas shadows camera={{ position: [20, 5, 20], fov: 75 }}>
           <color attach="background" args={["#000000"]} />
-          <ambientLight intensity={1} />
-          <directionalLight color="white" position={[0, 0, 5]} />
+          <ambientLight intensity={0.15} />
+          <pointLight
+            color="white"
+            position={[0, 0, 0]}
+            intensity={2}
+            decay={0}
+            castShadow
+          />
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
+            <TiltShift
+              blendFunction={BlendFunction.ADD}
+              offset={0}
+              rotation={0}
+              focusArea={0.25}
+              feather={0.3}
+              kernelSize={KernelSize.LARGE}
+              resolutionScale={0.5}
+            />
             <Bloom mipmapBlur luminanceThreshold={1} intensity={0.8}/>
           </EffectComposer>
           {planetData.map((planet) => (
@@ -153,7 +209,10 @@ function App() {
               planet={planet}
               onPlanetSelect={selectPlanet}
               registerPlanetMesh={registerPlanetMesh}
-            />
+            >
+              {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} />}
+              {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale}/>}
+            </Planet>
           ))}
           <CameraFollower target={focusedPlanet} controlsRef={controlsRef} />
           <MovingStars />
@@ -163,6 +222,8 @@ function App() {
             enablePan={false}
             minPolarAngle={0.2}
             maxPolarAngle={Math.PI / 2 - 0.1}
+            maxDistance={100}
+            minDistance={5}
           />
         </Canvas>
       <div className="overlay">

@@ -47,6 +47,10 @@ button {
   font-family: "Orbitron";
 }
 
+button:hover {
+  cursor: pointer;
+}
+
 .sunNavigation {
   display: flex;
   position: absolute;
@@ -54,7 +58,7 @@ button {
   top: 50px;
 }
 
-.sunNavigation> button {
+.sunNavigation > button {
   width: 10rem;
   height: 3rem;
 }
