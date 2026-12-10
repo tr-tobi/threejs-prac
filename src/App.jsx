@@ -1,17 +1,20 @@
 import { Canvas } from "@react-three/fiber";
 import {
-  OrbitControls,
+  OrbitControls, CameraShake
 } from "@react-three/drei";
 import { useCallback, useRef, useState } from "react";
 import { planetData } from "./data";
-import { Bloom, EffectComposer, TiltShift } from "@react-three/postprocessing";
+import { EffectComposer, TiltShift, LensFlare } from "@react-three/postprocessing";
 import { BlendFunction, KernelSize } from "postprocessing";
 import { MovingStars } from "./components/MovingStars";
 import { Moon } from "./components/Moon";
 import { CameraFollower } from "./components/CameraFollower";
 import { Sun } from "./components/Sun";
 import { Planet } from "./components/Planet";
+import Hud from "./components/Hud/Hud";
+import { selectPlanet } from "./apiCalls";
 import "./App.css";
+import { select } from "three/tsl";
 
 
 function App() {
@@ -26,47 +29,27 @@ function App() {
     planetMeshes.current[index] = mesh;
   }, []);
 
-  const selectPlanet = useCallback(async (index) => {
-    const planet = planetData[index];
-    const mesh = planetMeshes.current[index];
-    if (!planet || !mesh) return;
-
-    setFocusedPlanet(mesh);
-    setPlanetIndex(index);
-
-    try {
-      const response = await fetch(
-        `https://api.api-ninjas.com/v1/planets?name=${planet.name}`,
-        {
-          method: "GET",
-          headers: {
-            "X-API-Key": import.meta.env.VITE_API_KEY,
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
-      setCurrentPlanet(await response.json());
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    }
-  }, []);
+  const handlePlanetSelect = (index) =>
+    selectPlanet(
+      index,
+      planetData,
+      planetMeshes,
+      setFocusedPlanet,
+      setPlanetIndex,
+      setCurrentPlanet,
+    );
 
   const handlePreviousPlanet = () => {
     const nextIndex =
       planetIndex === -1
         ? planetData.length - 1
         : (planetIndex - 1 + planetData.length) % planetData.length;
-    selectPlanet(nextIndex);
+    handlePlanetSelect(nextIndex);
   };
 
   const handleNextPlanet = () => {
     const nextIndex = (planetIndex + 1) % planetData.length;
-    selectPlanet(nextIndex);
+    handlePlanetSelect(nextIndex);
   };
 
   const handleReturnToSun = () => {
@@ -75,6 +58,7 @@ function App() {
     setCurrentPlanet([]);
   };
 
+  {/**Make menu of the different planets you are able to click on to teleport to */}
 
   return (
     <div id="center">
@@ -90,6 +74,7 @@ function App() {
           />
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
+            <LensFlare lensPosition={[0, 0, 0]} opacity={0.1} secondaryGhosts={true} ghostScale={0.3} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
             <TiltShift
               blendFunction={BlendFunction.ADD}
               offset={0}
@@ -99,13 +84,12 @@ function App() {
               kernelSize={KernelSize.LARGE}
               resolutionScale={0.5}
             />
-            <Bloom mipmapBlur luminanceThreshold={1} intensity={0.8}/>
           </EffectComposer>
           {planetData.map((planet) => (
             <Planet
               key={planet.name}
               planet={planet}
-              onPlanetSelect={selectPlanet}
+              onPlanetSelect={handlePlanetSelect}
               registerPlanetMesh={registerPlanetMesh}
             >
               {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} />}
@@ -122,31 +106,11 @@ function App() {
             maxPolarAngle={Math.PI / 2 - 0.1}
             maxDistance={100}
             minDistance={5}
+            makeDefault
           />
+          <CameraShake intensity={0.1} maxPitch={0.02} maxRoll={0.02} maxYaw={0.02}/>
         </Canvas>
-      <div className="overlay">
-        <h1 className="title">The Solar System</h1>
-      </div>
-      <div className="planetCard" style={{"display" : currentPlanet.length === 0 ? "none" : "block"}}>
-          <h3><span className="yellow">Name:</span> {currentPlanet[0]?.name || "Neptune"}</h3>
-          <h3><span className="yellow">Mass:</span> {currentPlanet[0]?.mass || 0.0537} Jupiter Masses</h3>
-          <h3><span className="yellow">Period:</span> {currentPlanet[0]?.period || 59800}</h3>
-          <h3><span className="yellow">Semi Major Axis:</span> {currentPlanet[0]?.semi_major_axis || 30.07} AU</h3>
-          <h3><span className="yellow">Temperature:</span> {currentPlanet[0]?.temperature || 72} Kelvin</h3>
-          <h3><span className="yellow">Distance From Earth:</span> {currentPlanet[0]?.distance_light_year || 0.000478} light-years</h3>
-      </div>
-      <div className="planetNavigation">
-        <button onClick={handlePreviousPlanet} style={{"display": planetIndex === -1 ? "none" : "block"}}>Previous Planet</button>
-        <button onClick={handleNextPlanet} style={{"display": planetIndex === -1 ? "none" : "block"}}>Next Planet</button>
-      </div>
-      <div className="sunNavigation">
-        <button
-          onClick={handleReturnToSun}
-          style={{"display": planetIndex === -1 ? "none" : "block"}}
-        >
-          Return to Sun
-        </button>
-      </div>
+        <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useTexture, Line, Html } from "@react-three/drei";
+import { useTexture, Line, Html, useCursor, Hud } from "@react-three/drei";
 import { useCallback, useRef, useMemo, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
@@ -8,7 +8,8 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
-  const [hovered, setHovered] = useState(false);
+  const [hovered, setHovered] = useState();
+  useCursor(hovered, /*'pointer', 'auto', document.body*/)
   const planetIndex = planetData.indexOf(planet);
   const registerMesh = useCallback(
     (mesh) => {
@@ -43,15 +44,6 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
   });
 
-  const handleHovered = () => {
-    setHovered(!hovered);
-    if (hovered === true) {
-      document.body.style.cursor = "";
-    } else {
-      document.body.style.cursor = "pointer";
-    }
-  };
-
   return (
     <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
       <Line points={points} color="white" lineWidth={0.3} />
@@ -59,8 +51,8 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
         ref={registerMesh}
         position={planet.position}
         onClick={handleCameraFocus}
-        onPointerOver={handleHovered}
-        onPointerOut={handleHovered}
+        onPointerOver={()=> setHovered(true)}
+        onPointerOut={()=>setHovered(false)}
         receiveShadow
       >
         <sphereGeometry args={[planet.size, 32, 32]} />

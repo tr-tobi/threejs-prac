@@ -1,0 +1,41 @@
+import styles from "./Hud.module.css";
+import PlanetCard from "./PlanetCard";
+import PlanetSelect from "./planetSelect";
+
+//create a resources context
+
+
+export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, handlePreviousPlanet, handleReturnToSun }) {
+    
+  return (
+    <>
+      <div className={styles.overlay}>
+        <h1 className={styles.title}>The Solar System</h1>
+      </div>
+      <PlanetCard currentPlanet={currentPlanet}/>
+      <PlanetSelect />
+      <div className={styles.planetNavigation}>
+        <button
+          onClick={handlePreviousPlanet}
+          style={{ display: planetIndex === -1 ? "none" : "block" }}
+        >
+          Previous Planet
+        </button>
+        <button
+          onClick={handleNextPlanet}
+          style={{ display: planetIndex === -1 ? "none" : "block" }}
+        >
+          Next Planet
+        </button>
+      </div>
+      <div className={styles.sunNavigation}>
+        <button
+          onClick={handleReturnToSun}
+          style={{ display: planetIndex === -1 ? "none" : "block" }}
+        >
+          Return to Sun
+        </button>
+      </div>
+    </>
+  );
+}
