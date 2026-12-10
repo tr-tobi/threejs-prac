@@ -108,7 +108,7 @@ function App() {
             minDistance={5}
             makeDefault
           />
-          <CameraShake intensity={0.1} maxPitch={0.02} maxRoll={0.02} maxYaw={0.02}/>
+          <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
         </Canvas>
         <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} />
     </div>
