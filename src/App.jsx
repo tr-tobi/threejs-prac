@@ -1,120 +1,18 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import {
   OrbitControls,
-  useTexture,
-  Stars,
-  Line
 } from "@react-three/drei";
-import { useCallback, useEffect, useRef, useState, useMemo } from "react";
-import { Vector3 } from "three";
-import { planetData, Planet } from "./data";
-import moonMap from "./assets/moonmap.png";
+import { useCallback, useRef, useState } from "react";
+import { planetData } from "./data";
 import { Bloom, EffectComposer, TiltShift } from "@react-three/postprocessing";
 import { BlendFunction, KernelSize } from "postprocessing";
-import * as THREE from "three";
-
+import { MovingStars } from "./components/MovingStars";
+import { Moon } from "./components/Moon";
+import { CameraFollower } from "./components/CameraFollower";
+import { Sun } from "./components/Sun";
+import { Planet } from "./components/Planet";
 import "./App.css";
 
-function CameraFollower({ target, controlsRef }) {
-  const { camera } = useThree();
-  const previousPosition = useRef(new Vector3());
-  const currentPosition = useRef(new Vector3());
-  const deltaPosition = useRef(new Vector3());
-
-  useEffect(() => {
-    if (!target || !controlsRef.current) return;
-
-    target.getWorldPosition(previousPosition.current);
-    camera.position.set(
-      previousPosition.current.x,
-      previousPosition.current.y + 2,
-      previousPosition.current.z + 15,
-    );
-    controlsRef.current.target.copy(previousPosition.current);
-    controlsRef.current.update();
-  }, [camera, controlsRef, target]);
-
-  useFrame(() => {
-    if (!target || !controlsRef.current) return;
-
-    target.getWorldPosition(currentPosition.current);
-    deltaPosition.current.subVectors(
-      currentPosition.current,
-      previousPosition.current,
-    );
-    camera.position.add(deltaPosition.current);
-    controlsRef.current.target.add(deltaPosition.current);
-    controlsRef.current.update();
-    previousPosition.current.copy(currentPosition.current);
-  });
-
-  return null;
-}
-
-function MovingStars() {
-  const starsRef = useRef(null);
-
-  useFrame(({ clock }) => {
-    const elapsedTime = clock.getElapsedTime();
-    if (starsRef.current) {
-      starsRef.current.rotation.x = elapsedTime * 0.01;
-      starsRef.current.rotation.y = elapsedTime * 0.01;
-    }
-  });
-
-  return <Stars radius={50} count={5000} factor={4} fade />;
-}
-
-function Moon({ position, scale }) {
-  const meshRef = useRef(null);
-  const orbitRef = useRef(null);
-  const colorMap = useTexture(moonMap);
-
-  const points = useMemo(() => {
-      const pts = [];
-      const segments = 64;
-      for (let i = 0; i <= segments; i++) {
-        const angle = (i / segments) * 2 * Math.PI;
-        const x =
-          Math.cos(angle) *
-          Math.sqrt(position[0] ** 2 + position[2] ** 2) * scale;
-        const z =
-          Math.sin(angle) *
-          Math.sqrt(position[0] ** 2 + position[2] ** 2) * scale;
-        pts.push([x, 0, z]);
-      }
-      return pts;
-    }, [position]);
-
-  useFrame((_, delta) => {
-    if (orbitRef.current) orbitRef.current.rotation.y += 0.7 * delta;
-    if (meshRef.current) meshRef.current.rotation.y += 0.2 * delta;
-  });
-
-  return (
-    <group ref={orbitRef} position={position}>
-      <Line points={points} color="white" lineWidth={0.1} />
-      <mesh ref={meshRef} position={[0.9, 0, 0]}>
-        <sphereGeometry args={[0.15, 32, 32]} />
-        <meshStandardMaterial side={THREE.DoubleSide} map={colorMap} />
-      </mesh>
-    </group>
-  );
-}
-
-function Sun({ sunMeshRef }) {
-  const colorMap = useTexture("src/assets/sunmap.jpg");
-
-  useFrame((state, delta) => {
-    sunMeshRef.current.rotation.y += 0.38 * delta;
-  });
-  return (
-    <mesh ref={sunMeshRef} position={[0, 0, 0]}>
-      <sphereGeometry args={[3, 48, 48]} />
-      <meshBasicMaterial map={colorMap} side={THREE.DoubleSide} />
-    </mesh>
-  );
-}
 
 function App() {
   const [focusedPlanet, setFocusedPlanet] = useState(null);
