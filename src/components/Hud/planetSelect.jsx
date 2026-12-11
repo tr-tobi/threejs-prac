@@ -1,11 +1,11 @@
 import styles from './Hud.module.css';
 import { planetData } from '../../data';
 
-export default function PlanetSelect() {
+export default function PlanetSelect({ onPlanetSelect }) {
     return ( 
         <div className={styles.menuCard}>
             {planetData.map((planet, index) => (
-                <div key={index} className={styles.planetName}>
+                <div key={index} className={styles.planetName} onClick={() => onPlanetSelect(index)}>
                     <p>{planet.name}</p>
                     <div className={styles.divider}></div>
                 </div>

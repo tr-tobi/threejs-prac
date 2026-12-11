@@ -110,7 +110,7 @@ function App() {
           />
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
         </Canvas>
-        <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} />
+        <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} handlePlanetSelect={handlePlanetSelect} />
     </div>
   );
 }

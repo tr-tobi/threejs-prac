@@ -81,6 +81,10 @@ button:hover {
   padding-bottom: 0.5rem;
 }
 
+.planetName:hover {
+  cursor: pointer;
+}
+
 .divider {
   background-color: yellow;
   padding-top: 0.1rem;

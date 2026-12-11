@@ -82,3 +82,5 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
     </group>
   );
 }
+
+//REPLACE PLANET HOVER CARDS WITH BILLBOARDS

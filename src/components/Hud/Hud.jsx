@@ -5,7 +5,7 @@ import PlanetSelect from "./planetSelect";
 //create a resources context
 
 
-export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, handlePreviousPlanet, handleReturnToSun }) {
+export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, handlePreviousPlanet, handleReturnToSun, handlePlanetSelect }) {
     
   return (
     <>
@@ -13,7 +13,7 @@ export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, hand
         <h1 className={styles.title}>The Solar System</h1>
       </div>
       <PlanetCard currentPlanet={currentPlanet}/>
-      <PlanetSelect />
+      <PlanetSelect onPlanetSelect={handlePlanetSelect} />
       <div className={styles.planetNavigation}>
         <button
           onClick={handlePreviousPlanet}
