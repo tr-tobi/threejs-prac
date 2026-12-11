@@ -1,15 +1,69 @@
-import { useTexture, Line, Html, useCursor, Hud } from "@react-three/drei";
+import {
+  useTexture,
+  Line,
+  useCursor,
+  Billboard,
+  Text,
+  shaderMaterial,
+} from "@react-three/drei";
 import { useCallback, useRef, useMemo, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { extend, useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
 import * as THREE from "three";
 
-export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children }) {
+const FresnelMaterial = shaderMaterial(
+  {
+    uPower: 3,
+    uBaseColor: new THREE.Color("#091326"),
+    uFresnelColor: new THREE.Color("#b1b8bb"),
+    uIntensity: 1,
+  },
+  `
+    varying vec3 vNormal;
+    varying vec3 vViewPosition;
+
+    void main() {
+      vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+      vNormal = normalize(normalMatrix * normal);
+      vViewPosition = -viewPosition.xyz;
+      gl_Position = projectionMatrix * viewPosition;
+    }
+  `,
+  `
+    uniform float uPower;
+    uniform vec3 uBaseColor;
+    uniform vec3 uFresnelColor;
+    uniform float uIntensity;
+    varying vec3 vNormal;
+    varying vec3 vViewPosition;
+
+    void main() {
+      float fresnel = pow(
+        1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0),
+        uPower
+      );
+      vec3 color = mix(uBaseColor, uFresnelColor, fresnel);
+      gl_FragColor = vec4(color, fresnel * uIntensity);
+    }
+  `,
+);
+
+extend({ FresnelMaterial });
+
+
+
+export function Planet({
+  planet,
+  onPlanetSelect,
+  registerPlanetMesh,
+  children,
+}) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
+  const matRef = useRef()
   const [hovered, setHovered] = useState();
-  useCursor(hovered, /*'pointer', 'auto', document.body*/)
+  useCursor(hovered /*'pointer', 'auto', document.body*/);
   const planetIndex = planetData.indexOf(planet);
   const registerMesh = useCallback(
     (mesh) => {
@@ -44,6 +98,12 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
   });
 
+  useFrame(({ clock }) => {
+    if (matRef.current) {
+      matRef.current.uIntensity = 1.4 + Math.sin(clock.elapsedTime * 2) * 0.25
+    }
+  })
+
   return (
     <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
       <Line points={points} color="white" lineWidth={0.3} />
@@ -51,18 +111,32 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
         ref={registerMesh}
         position={planet.position}
         onClick={handleCameraFocus}
-        onPointerOver={()=> setHovered(true)}
-        onPointerOut={()=>setHovered(false)}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
         receiveShadow
       >
         <sphereGeometry args={[planet.size, 32, 32]} />
-        <meshStandardMaterial map={colorMap} side={THREE.DoubleSide}/>
-        <Html
-          style={{ display: hovered ? "block" : "none" }}
-          position={[0, 1, 0]}
-        >
-          <div className="label">{planet.name}</div>
-        </Html>
+        <meshPhysicalMaterial
+          map={colorMap}
+          side={THREE.DoubleSide}
+          metalness={0}
+          roughness={0.7}
+          clearcoat={0.1}
+          clearcoatRoughness={0.5}
+        />
+        <Billboard position={[0, planet.size + 0.3, 0]}>
+          <Text fontSize={0.3}>{planet.name}</Text>
+        </Billboard>
+      </mesh>
+      <mesh position={planet.position} receiveShadow>
+        <sphereGeometry args={[planet.size + 0.01, 32, 32]} />
+        <fresnelMaterial
+          ref={matRef}
+          transparent
+          depthWrite={false}
+          side={THREE.BackSide}
+          blending={THREE.AdditiveBlending}
+        />
       </mesh>
       {planet.name === "Saturn" ||
       planet.name === "Jupiter" ||
@@ -70,17 +144,10 @@ export function Planet({ planet, onPlanetSelect, registerPlanetMesh, children })
       planet.name === "Uranus" ? (
         <mesh position={planet.position} rotation={[-Math.PI / 2, 100, 5]}>
           <ringGeometry args={[planet.size + 0.1, planet.size + 0.5, 32]} />
-          <meshStandardMaterial
-            color="white"
-            transparent
-            opacity={0.5}
-            side={THREE.DoubleSide}
-          />
+          <meshStandardMaterial color="white" side={THREE.DoubleSide} />
         </mesh>
       ) : null}
       {children}
     </group>
   );
 }
-
-//REPLACE PLANET HOVER CARDS WITH BILLBOARDS

@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { Environment, Lightformer } from "@react-three/drei";
 import {
   OrbitControls, CameraShake
 } from "@react-three/drei";
@@ -58,8 +59,6 @@ function App() {
     setCurrentPlanet([]);
   };
 
-  {/**Make menu of the different planets you are able to click on to teleport to */}
-
   return (
     <div id="center">
         <Canvas shadows camera={{ position: [20, 5, 20], fov: 75 }}>
@@ -72,6 +71,18 @@ function App() {
             decay={0}
             castShadow
           />
+          <Environment resolution={128}>
+            <Lightformer
+              intensity={0.6}
+              position={[0, 5, -10]}
+              scale={[10, 5, 1]}
+            />
+            <Lightformer
+              intensity={0.3}
+              position={[-10, 2, 0]}
+              scale={[5, 5, 1]}
+            />
+          </Environment>
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
             <LensFlare lensPosition={[0, 0, 0]} opacity={0.1} secondaryGhosts={true} ghostScale={0.3} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
@@ -105,7 +116,6 @@ function App() {
             minPolarAngle={0.2}
             maxPolarAngle={Math.PI / 2 - 0.1}
             maxDistance={100}
-            minDistance={5}
             makeDefault
           />
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
