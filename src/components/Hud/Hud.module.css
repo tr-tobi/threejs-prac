@@ -44,6 +44,22 @@ button:hover {
   height: 3rem;
 }
 
+.simulationControl {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.simulationControl > button {
+  min-width: 10rem;
+  min-height: 3rem;
+}
+
+.simulationControl > button:focus-visible {
+  outline: 2px solid yellow;
+  outline-offset: 3px;
+}
+
 .planetCard {
   display: flex; 
   position: absolute;

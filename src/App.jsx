@@ -55,6 +55,7 @@ function App() {
   const sunMeshRef = useRef(null);
   const [currentPlanet, setCurrentPlanet] = useState([]);
   const [planetIndex, setPlanetIndex] = useState(-1);
+  const [isPaused, setIsPaused] = useState(false);
   const planetMeshes = useRef([]);
 
   const registerPlanetMesh = useCallback((index, mesh) => {
@@ -131,11 +132,12 @@ function App() {
             <Planet
               key={planet.name}
               planet={planet}
+              isPaused={isPaused}
               onPlanetSelect={handlePlanetSelect}
               registerPlanetMesh={registerPlanetMesh}
             >
-              {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} />}
-              {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale}/>}
+              {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
+              {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
             </Planet>
           ))}
           <CameraFollower target={focusedPlanet} controlsRef={controlsRef} />
@@ -146,12 +148,22 @@ function App() {
             enablePan={false}
             minPolarAngle={0.2}
             maxPolarAngle={Math.PI / 2 - 0.1}
-            maxDistance={100}
+            maxDistance={50}
+            minDistance={5}
             makeDefault
           />
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
         </Canvas>
-        <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} handlePlanetSelect={handlePlanetSelect} />
+        <Hud
+          planetIndex={planetIndex}
+          currentPlanet={currentPlanet}
+          handleNextPlanet={handleNextPlanet}
+          handlePreviousPlanet={handlePreviousPlanet}
+          handleReturnToSun={handleReturnToSun}
+          handlePlanetSelect={handlePlanetSelect}
+          isPaused={isPaused}
+          onToggleMotion={() => setIsPaused((paused) => !paused)}
+        />
         <SceneLoadingScreen />
     </div>
   );

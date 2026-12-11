@@ -5,7 +5,16 @@ import PlanetSelect from "./planetSelect";
 //create a resources context
 
 
-export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, handlePreviousPlanet, handleReturnToSun, handlePlanetSelect }) {
+export default function Hud({
+  planetIndex,
+  currentPlanet,
+  handleNextPlanet,
+  handlePreviousPlanet,
+  handleReturnToSun,
+  handlePlanetSelect,
+  isPaused,
+  onToggleMotion,
+}) {
     
   return (
     <>
@@ -34,6 +43,15 @@ export default function Hud({ planetIndex, currentPlanet, handleNextPlanet, hand
           style={{ display: planetIndex === -1 ? "none" : "block" }}
         >
           Return to Sun
+        </button>
+      </div>
+      <div className={styles.simulationControl}>
+        <button
+          type="button"
+          onClick={onToggleMotion}
+          aria-pressed={isPaused}
+        >
+          {isPaused ? "Resume Planets" : "Pause Planets"}
         </button>
       </div>
     </>

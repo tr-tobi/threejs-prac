@@ -54,6 +54,7 @@ extend({ FresnelMaterial });
 
 export function Planet({
   planet,
+  isPaused,
   onPlanetSelect,
   registerPlanetMesh,
   children,
@@ -94,6 +95,7 @@ export function Planet({
   };
 
   useFrame((state, delta) => {
+    if (isPaused) return;
     meshRef.current.rotation.y += planet.rotationSpeed * delta;
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
   });

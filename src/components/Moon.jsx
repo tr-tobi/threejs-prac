@@ -7,7 +7,7 @@ import { useRef, useMemo } from "react";
 import moonMap from "../assets/moonmap.png";
 import * as THREE from "three";
 
-export function Moon({ position, scale }) {
+export function Moon({ position, scale, isPaused }) {
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const colorMap = useTexture(moonMap);
@@ -29,6 +29,7 @@ export function Moon({ position, scale }) {
     }, [position]);
 
   useFrame((_, delta) => {
+    if (isPaused) return;
     if (orbitRef.current) orbitRef.current.rotation.y += 0.7 * delta;
     if (meshRef.current) meshRef.current.rotation.y += 0.2 * delta;
   });
