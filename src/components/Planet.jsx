@@ -13,10 +13,10 @@ import * as THREE from "three";
 
 const FresnelMaterial = shaderMaterial(
   {
-    uPower: 3,
+    uPower: 0.5,
     uBaseColor: new THREE.Color("#091326"),
     uFresnelColor: new THREE.Color("#b1b8bb"),
-    uIntensity: 1,
+    uIntensity: 0.1,
   },
   `
     varying vec3 vNormal;

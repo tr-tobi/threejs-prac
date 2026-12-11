@@ -1,0 +1,153 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background:
+    radial-gradient(ellipse at center, rgba(20, 26, 62, 0.3), rgba(0, 0, 0, 0.88)),
+    #03040a;
+  color: #fff;
+  font-family: "Orbitron", sans-serif;
+  opacity: 1;
+}
+
+.fadeOut {
+  animation: fadeOut 450ms ease forwards;
+}
+
+.card {
+  width: min(100%, 28rem);
+  box-sizing: border-box;
+  padding: 2rem;
+  border: 1px solid rgba(255, 230, 0, 0.72);
+  border-radius: 1rem;
+  background: rgba(33, 33, 150, 0.5);
+  box-shadow: 0 0 35px rgba(27, 38, 150, 0.2);
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.illustration {
+  position: relative;
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1.5rem;
+}
+
+.sun {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #ffe600;
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.9), 0 0 25px rgba(255, 180, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.orbit {
+  position: absolute;
+  inset: 0.25rem;
+  border: 1px solid rgba(255, 230, 0, 0.55);
+  border-radius: 50%;
+  animation: orbit 3s linear infinite;
+}
+
+.planet {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.35rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #a9c8ff;
+  box-shadow: 0 0 10px rgba(169, 200, 255, 0.75);
+}
+
+.kicker {
+  margin: 0 0 0.6rem;
+  color: #ffe600;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+}
+
+.title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.15rem, 4vw, 1.55rem);
+  font-weight: 500;
+}
+
+.message {
+  margin: 0.75rem 0 1.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: sans-serif;
+  font-size: 0.9rem;
+}
+
+.progressTrack {
+  height: 0.35rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 230, 0, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffe600;
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.65);
+  transition: width 250ms ease;
+}
+
+.progressDetails {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.65rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+
+.percentage {
+  color: #ffe600;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1.5rem;
+  }
+
+  .progressDetails {
+    font-size: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation-duration: 12s;
+  }
+
+  .progressFill {
+    transition: none;
+  }
+}

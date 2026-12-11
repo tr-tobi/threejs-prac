@@ -1,9 +1,9 @@
 import { Canvas } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer, useProgress } from "@react-three/drei";
 import {
   OrbitControls, CameraShake
 } from "@react-three/drei";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { planetData } from "./data";
 import { EffectComposer, TiltShift, LensFlare } from "@react-three/postprocessing";
 import { BlendFunction, KernelSize } from "postprocessing";
@@ -13,10 +13,41 @@ import { CameraFollower } from "./components/CameraFollower";
 import { Sun } from "./components/Sun";
 import { Planet } from "./components/Planet";
 import Hud from "./components/Hud/Hud";
+import LoadingScreen from "./components/Hud/LoadingScreen";
 import { selectPlanet } from "./apiCalls";
 import "./App.css";
-import { select } from "three/tsl";
 
+function SceneLoadingScreen() {
+  const { active, errors, loaded, progress, total } = useProgress();
+  const [isMounted, setIsMounted] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
+  const mountedAt = useRef(null);
+
+  useEffect(() => {
+    if (mountedAt.current === null) mountedAt.current = Date.now();
+    if (active || total === 0 || progress < 100 || errors.length > 0) return;
+
+    const remainingTime = Math.max(0, 900 - (Date.now() - mountedAt.current));
+    const hideTimer = window.setTimeout(() => {
+      setIsVisible(false);
+      window.setTimeout(() => setIsMounted(false), 450);
+    }, remainingTime);
+
+    return () => window.clearTimeout(hideTimer);
+  }, [active, errors.length, progress, total]);
+
+  if (!isMounted) return null;
+
+  return (
+    <LoadingScreen
+      errors={errors}
+      isVisible={isVisible}
+      loaded={loaded}
+      progress={progress}
+      total={total}
+    />
+  );
+}
 
 function App() {
   const [focusedPlanet, setFocusedPlanet] = useState(null);
@@ -85,7 +116,7 @@ function App() {
           </Environment>
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
-            <LensFlare lensPosition={[0, 0, 0]} opacity={0.1} secondaryGhosts={true} ghostScale={0.3} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
+            <LensFlare lensPosition={[0, 0, 0]} opacity={0.2} secondaryGhosts={true} ghostScale={0.5} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
             <TiltShift
               blendFunction={BlendFunction.ADD}
               offset={0}
@@ -121,6 +152,7 @@ function App() {
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
         </Canvas>
         <Hud planetIndex={planetIndex} currentPlanet={currentPlanet} handleNextPlanet={handleNextPlanet} handlePreviousPlanet={handlePreviousPlanet} handleReturnToSun={handleReturnToSun} handlePlanetSelect={handlePlanetSelect} />
+        <SceneLoadingScreen />
     </div>
   );
 }
