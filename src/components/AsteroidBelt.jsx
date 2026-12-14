@@ -1,7 +1,8 @@
 import { Instances, Instance } from '@react-three/drei';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { planetData } from '../data';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 
 function getPlanet(planetName) {
   const planet = planetData.find(({ name }) => name === planetName);
@@ -36,6 +37,12 @@ function randomFromSeed(seed) {
 }
 
 export function AsteroidBelt({ count = 300 }) {
+    const orbitRef = useRef(null)
+
+    useFrame((state, delta) => {
+        orbitRef.current.rotation.y += 0.084 * delta;
+    })
+
   const rocks = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
@@ -65,7 +72,7 @@ export function AsteroidBelt({ count = 300 }) {
   );
 
   return (
-    <Instances limit={count} range={count}>
+    <Instances limit={count} range={count} ref={orbitRef} position={[0, 0, 0]}>
       <icosahedronGeometry args={[1, 1]} />
       <meshStandardMaterial color="#715944" roughness={0.9} />
       {rocks.map((props, i) => (
