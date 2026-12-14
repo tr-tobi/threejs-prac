@@ -27,7 +27,7 @@ export default function Hud({
         <h1 className={styles.title}>The Solar System</h1>
       </div>
       <PlanetCard currentPlanet={currentPlanet}/>
-      <PlanetSelect onPlanetSelect={handlePlanetSelect} />
+      <PlanetSelect onPlanetSelect={playingGame ? null : handlePlanetSelect} playingGame={playingGame} />
       <div className={styles.planetNavigation}>
         <button
           onClick={handlePreviousPlanet}
