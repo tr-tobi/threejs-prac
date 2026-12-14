@@ -73,7 +73,7 @@ export function AsteroidBelt({ count = 300 }) {
 
   return (
     <Instances limit={count} range={count} ref={orbitRef} position={[0, 0, 0]}>
-      <icosahedronGeometry args={[1, 1]} />
+      <icosahedronGeometry args={[0.5, 1]} />
       <meshStandardMaterial color="#715944" roughness={0.9} />
       {rocks.map((props, i) => (
         <Instance

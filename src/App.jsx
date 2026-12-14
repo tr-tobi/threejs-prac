@@ -276,7 +276,7 @@ function App() {
             enablePan={false}
             minPolarAngle={0.2}
             maxPolarAngle={Math.PI / 2 - 0.1}
-            maxDistance={50}
+            maxDistance={70}
             minDistance={5}
             makeDefault
           />
