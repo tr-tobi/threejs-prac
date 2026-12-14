@@ -58,6 +58,59 @@ function App() {
   const [isPaused, setIsPaused] = useState(false);
   const planetMeshes = useRef([]);
   const [playingGame, setPlayingGame] = useState(false);
+  const [draggingPlanetIndex, setDraggingPlanetIndex] = useState(-1);
+  const [dragPosition, setDragPosition] = useState(null);
+  const activePointerId = useRef(null);
+
+  const handleDragStart = (index, event) => {
+    if (activePointerId.current !== null) return;
+
+    event.preventDefault();
+    activePointerId.current = event.pointerId;
+    setDraggingPlanetIndex(index);
+    setDragPosition({ x: event.clientX, y: event.clientY });
+  };
+
+  useEffect(() => {
+    if (draggingPlanetIndex === -1) return;
+
+    const pointerId = activePointerId.current;
+    const handlePointerMove = (event) => {
+      if (event.pointerId !== pointerId) return;
+      setDragPosition({ x: event.clientX, y: event.clientY });
+    };
+
+    const handlePointerUp = (event) => {
+      if (event.pointerId !== pointerId) return;
+
+      console.log({
+        planetIndex: draggingPlanetIndex,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+      activePointerId.current = null;
+      setDraggingPlanetIndex(-1);
+      setDragPosition(null);
+    };
+
+    const handlePointerCancel = (event) => {
+      if (event.pointerId !== pointerId) return;
+
+      activePointerId.current = null;
+      setDraggingPlanetIndex(-1);
+      setDragPosition(null);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerCancel);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+    };
+  }, [draggingPlanetIndex]);
 
   const registerPlanetMesh = useCallback((index, mesh) => {
     planetMeshes.current[index] = mesh;
@@ -166,6 +219,9 @@ function App() {
           isPaused={isPaused}
           setPlayingGame={setPlayingGame}
           playingGame={playingGame}
+          draggingPlanetIndex={draggingPlanetIndex}
+          dragPosition={dragPosition}
+          onStartDrag={handleDragStart}
           onToggleMotion={() => setIsPaused((paused) => !paused)}
         />
         <SceneLoadingScreen />

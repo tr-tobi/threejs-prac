@@ -113,6 +113,19 @@ button:hover {
   cursor: pointer;
 }
 
+.dragGhost {
+  position: fixed;
+  z-index: 30;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid yellow;
+  border-radius: 0.6rem;
+  background-color: rgba(33, 33, 150, 0.9);
+  color: white;
+  font-family: "Orbitron";
+  pointer-events: none;
+  transform: translate(12px, 12px);
+}
+
 .divider {
   background-color: yellow;
   padding-top: 0.1rem;
