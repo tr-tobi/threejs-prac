@@ -57,6 +57,7 @@ function App() {
   const [planetIndex, setPlanetIndex] = useState(-1);
   const [isPaused, setIsPaused] = useState(false);
   const planetMeshes = useRef([]);
+  const [playingGame, setPlayingGame] = useState(false);
 
   const registerPlanetMesh = useCallback((index, mesh) => {
     planetMeshes.current[index] = mesh;
@@ -135,6 +136,7 @@ function App() {
               isPaused={isPaused}
               onPlanetSelect={handlePlanetSelect}
               registerPlanetMesh={registerPlanetMesh}
+              playingGame={playingGame}
             >
               {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
               {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
@@ -162,6 +164,8 @@ function App() {
           handleReturnToSun={handleReturnToSun}
           handlePlanetSelect={handlePlanetSelect}
           isPaused={isPaused}
+          setPlayingGame={setPlayingGame}
+          playingGame={playingGame}
           onToggleMotion={() => setIsPaused((paused) => !paused)}
         />
         <SceneLoadingScreen />

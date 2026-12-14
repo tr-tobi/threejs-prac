@@ -44,6 +44,18 @@ button:hover {
   height: 3rem;
 }
 
+.playGame > button {
+  width: 10rem;
+  height: 3rem;
+}
+
+.playGame {
+  display: flex;
+  position: absolute;
+  left: 10px;
+  bottom: 50px;
+}
+
 .simulationControl {
   position: absolute;
   right: 10px;

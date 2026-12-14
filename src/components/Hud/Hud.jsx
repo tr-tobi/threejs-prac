@@ -14,8 +14,13 @@ export default function Hud({
   handlePlanetSelect,
   isPaused,
   onToggleMotion,
+  setPlayingGame,
+  playingGame
 }) {
-    
+    const handleGameButton = () => {
+      setPlayingGame(!playingGame);
+      handleReturnToSun();
+    }
   return (
     <>
       <div className={styles.overlay}>
@@ -52,6 +57,13 @@ export default function Hud({
           aria-pressed={isPaused}
         >
           {isPaused ? "Resume Planets" : "Pause Planets"}
+        </button>
+      </div>
+      <div className={styles.playGame}>
+        <button
+          onClick={handleGameButton}
+        >
+          {playingGame ? "Quit Game" : "Start Game"}
         </button>
       </div>
     </>

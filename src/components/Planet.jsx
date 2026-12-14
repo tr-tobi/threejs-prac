@@ -50,19 +50,18 @@ const FresnelMaterial = shaderMaterial(
 
 extend({ FresnelMaterial });
 
-
-
 export function Planet({
   planet,
   isPaused,
   onPlanetSelect,
   registerPlanetMesh,
   children,
+  playingGame,
 }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
-  const matRef = useRef()
+  const matRef = useRef();
   const [hovered, setHovered] = useState();
   useCursor(hovered /*'pointer', 'auto', document.body*/);
   const planetIndex = planetData.indexOf(planet);
@@ -95,61 +94,63 @@ export function Planet({
   };
 
   useFrame((state, delta) => {
-    if (isPaused) return;
+    if (isPaused || playingGame) return;
     meshRef.current.rotation.y += planet.rotationSpeed * delta;
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
   });
 
   useFrame(({ clock }) => {
     if (matRef.current) {
-      matRef.current.uIntensity = 1.4 + Math.sin(clock.elapsedTime * 2) * 0.25
+      matRef.current.uIntensity = 1.4 + Math.sin(clock.elapsedTime * 2) * 0.25;
     }
-  })
+  });
 
   return (
-    <group key={planet.name} ref={orbitRef} position={[0, 0, 0]}>
-      <Line points={points} color="white" lineWidth={0.3} />
-      <mesh
-        ref={registerMesh}
-        position={planet.position}
-        onClick={handleCameraFocus}
-        onPointerOver={() => setHovered(true)}
-        onPointerOut={() => setHovered(false)}
-        receiveShadow
-      >
-        <sphereGeometry args={[planet.size, 32, 32]} />
-        <meshPhysicalMaterial
-          map={colorMap}
-          side={THREE.DoubleSide}
-          metalness={0}
-          roughness={0.7}
-          clearcoat={0.1}
-          clearcoatRoughness={0.5}
-        />
-        <Billboard position={[0, planet.size + 0.3, 0]}>
-          <Text fontSize={0.3}>{planet.name}</Text>
-        </Billboard>
-      </mesh>
-      <mesh position={planet.position} receiveShadow>
-        <sphereGeometry args={[planet.size + 0.01, 32, 32]} />
-        <fresnelMaterial
-          ref={matRef}
-          transparent
-          depthWrite={false}
-          side={THREE.BackSide}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-      {planet.name === "Saturn" ||
-      planet.name === "Jupiter" ||
-      planet.name === "Neptune" ||
-      planet.name === "Uranus" ? (
-        <mesh position={planet.position} rotation={[-Math.PI / 2, 100, 5]}>
-          <ringGeometry args={[planet.size + 0.1, planet.size + 0.5, 32]} />
-          <meshStandardMaterial color="white" side={THREE.DoubleSide} />
+    <>
+      <group key={planet.name} ref={orbitRef} position={[0, 0, 0]} visible={!playingGame}>
+        <mesh
+          ref={registerMesh}
+          position={planet.position}
+          onClick={playingGame ? null : handleCameraFocus}
+          onPointerOver={() => playingGame ? setHovered(false) : setHovered(true)}
+          onPointerOut={() => setHovered(false)}
+          receiveShadow
+        >
+          <sphereGeometry args={[planet.size, 32, 32]} />
+          <meshPhysicalMaterial
+            map={colorMap}
+            side={THREE.DoubleSide}
+            metalness={0}
+            roughness={0.7}
+            clearcoat={0.1}
+            clearcoatRoughness={0.5}
+          />
+          <Billboard position={[0, planet.size + 0.3, 0]}>
+            <Text fontSize={0.3}>{planet.name}</Text>
+          </Billboard>
         </mesh>
-      ) : null}
-      {children}
-    </group>
+        <mesh position={planet.position} receiveShadow>
+          <sphereGeometry args={[planet.size + 0.01, 32, 32]} />
+          <fresnelMaterial
+            ref={matRef}
+            transparent
+            depthWrite={false}
+            side={THREE.BackSide}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        {planet.name === "Saturn" ||
+        planet.name === "Jupiter" ||
+        planet.name === "Neptune" ||
+        planet.name === "Uranus" ? (
+          <mesh position={planet.position} rotation={[-Math.PI / 2, 100, 5]}>
+            <ringGeometry args={[planet.size + 0.1, planet.size + 0.5, 32]} />
+            <meshStandardMaterial color="white" side={THREE.DoubleSide} />
+          </mesh>
+        ) : null}
+        {children}
+      </group>
+      <Line points={points} color="white" lineWidth={0.3} />
+    </>
   );
 }
