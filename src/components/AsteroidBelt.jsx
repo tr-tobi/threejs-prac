@@ -1,0 +1,83 @@
+import { Instances, Instance } from '@react-three/drei';
+import { useMemo } from 'react';
+import { planetData } from '../data';
+import * as THREE from 'three';
+
+function getPlanet(planetName) {
+  const planet = planetData.find(({ name }) => name === planetName);
+
+  if (!planet) {
+    throw new Error(`AsteroidBelt requires ${planetName} in planetData.`);
+  }
+
+  return planet;
+}
+
+function getOrbitRadius(planet) {
+  return Math.hypot(planet.position[0], planet.position[2]);
+}
+
+const mars = getPlanet('Mars');
+const jupiter = getPlanet('Jupiter');
+const largestAsteroidRadius = 0.4;
+const extraClearance = 0.3;
+const innerRadius =
+  getOrbitRadius(mars) + mars.size + largestAsteroidRadius + extraClearance;
+const outerRadius =
+  getOrbitRadius(jupiter) - jupiter.size - largestAsteroidRadius - extraClearance;
+
+if (outerRadius <= innerRadius) {
+  throw new Error('There is not enough space for the asteroid belt.');
+}
+
+function randomFromSeed(seed) {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+export function AsteroidBelt({ count = 300 }) {
+  const rocks = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const seed = i * 6;
+        const angle =
+          (i / count) * Math.PI * 2 + randomFromSeed(seed + 1) * 0.2;
+        const radius = THREE.MathUtils.lerp(
+          innerRadius,
+          outerRadius,
+          randomFromSeed(seed + 2),
+        );
+        return {
+          position: [
+            Math.cos(angle) * radius,
+            (randomFromSeed(seed + 3) - 0.5) * 0.6,
+            Math.sin(angle) * radius,
+          ],
+          rotation: [
+            randomFromSeed(seed + 4) * 3,
+            randomFromSeed(seed + 5) * 3,
+            randomFromSeed(seed + 6) * 3,
+          ],
+          scale: THREE.MathUtils.lerp(0.1, 0.4, randomFromSeed(seed + 7)),
+        };
+      }),
+    [count],
+  );
+
+  return (
+    <Instances limit={count} range={count}>
+      <icosahedronGeometry args={[1, 1]} />
+      <meshStandardMaterial color="#715944" roughness={0.9} />
+      {rocks.map((props, i) => (
+        <Instance
+          key={i}
+          {...props}
+          onClick={(e) => {
+            e.stopPropagation();
+            console.log(`Clicked Asteroid ${i}`);
+          }}
+        />
+      ))}
+    </Instances>
+  );
+}

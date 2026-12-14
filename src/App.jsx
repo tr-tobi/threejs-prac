@@ -12,6 +12,7 @@ import { Moon } from "./components/Moon";
 import { CameraFollower } from "./components/CameraFollower";
 import { Sun } from "./components/Sun";
 import { Planet } from "./components/Planet";
+import { AsteroidBelt } from "./components/AsteroidBelt";
 import { DropController } from "./components/DropController";
 import { PlacedPlanet } from "./components/PlacedPlanet";
 import Hud from "./components/Hud/Hud";
@@ -211,7 +212,7 @@ function App() {
 
   return (
     <div id="center">
-        <Canvas shadows camera={{ position: [20, 5, 20], fov: 75 }}>
+        <Canvas shadows camera={{ position: [24, 6, 24], fov: 75 }}>
           <color attach="background" args={["#000000"]} />
           <ambientLight intensity={0.15} />
           <pointLight
@@ -259,6 +260,7 @@ function App() {
               {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
             </Planet>
           ))}
+          <AsteroidBelt />
           {placedPlanets.map(({ planetIndex: placedPlanetIndex, position }) => (
             <PlacedPlanet
               key={planetData[placedPlanetIndex].name}

@@ -7,10 +7,12 @@ import saturnMap from "./assets/saturnmap.png";
 import uranusMap from "./assets/uranusmap.jpg";
 import neptuneMap from "./assets/neptunemap.jpg";
 
+const ORBIT_SPACING = 2;
+
 export const planetData = [
   {
     name: "Mercury",
-    position: [-5, 0, 0],
+    position: [-5 * ORBIT_SPACING, 0, 0],
     size: 0.25,
     texture: mercuryMap,
     orbitSpeed: 1.057,
@@ -19,7 +21,11 @@ export const planetData = [
   },
   {
     name: "Venus",
-    position: [-7 / Math.sqrt(2), 0, 7 / Math.sqrt(2)],
+    position: [
+      (-7 / Math.sqrt(2)) * ORBIT_SPACING,
+      0,
+      (7 / Math.sqrt(2)) * ORBIT_SPACING,
+    ],
     size: 0.38,
     texture: venusMap,
     orbitSpeed: 0.574,
@@ -28,27 +34,31 @@ export const planetData = [
   },
   {
     name: "Earth",
-    position: [0, 0, 10],
+    position: [0, 0, 10 * ORBIT_SPACING],
     size: 0.4,
     texture: earthMap,
     axialTilt: (23.5 * Math.PI) / 180,
     orbitSpeed: 0.419,
     rotationSpeed: 2.094,
-    scale: 0.09,
+    scale: 0.09 / ORBIT_SPACING,
   },
   {
     name: "Mars",
-    position: [12 / Math.sqrt(2), 0, 12 / Math.sqrt(2)],
+    position: [
+      (12 / Math.sqrt(2)) * ORBIT_SPACING,
+      0,
+      (12 / Math.sqrt(2)) * ORBIT_SPACING,
+    ],
     size: 0.3,
     texture: marsMap,
     orbitSpeed: 0.278,
     rotationSpeed: 2.055,
-    scale: 0.08,
+    scale: 0.08 / ORBIT_SPACING,
     axialTilt: (23.5 * Math.PI) / 180,
   },
   {
     name: "Jupiter",
-    position: [15, 0, 0],
+    position: [16 * ORBIT_SPACING, 0, 0],
     size: 1.15,
     texture: jupiterMap,
     orbitSpeed: 0.084,
@@ -57,7 +67,11 @@ export const planetData = [
   },
   {
     name: "Saturn",
-    position: [18 / Math.sqrt(2), 0, -18 / Math.sqrt(2)],
+    position: [
+      (18 / Math.sqrt(2)) * ORBIT_SPACING,
+      0,
+      (-18 / Math.sqrt(2)) * ORBIT_SPACING,
+    ],
     size: 0.95,
     texture: saturnMap,
     orbitSpeed: 0.047,
@@ -66,7 +80,7 @@ export const planetData = [
   },
   {
     name: "Uranus",
-    position: [0, 0, -21],
+    position: [0, 0, -21 * ORBIT_SPACING],
     size: 0.65,
     texture: uranusMap,
     orbitSpeed: 0.024,
@@ -75,7 +89,11 @@ export const planetData = [
   },
   {
     name: "Neptune",
-    position: [-24 / Math.sqrt(2), 0, -24 / Math.sqrt(2)],
+    position: [
+      (-24 / Math.sqrt(2)) * ORBIT_SPACING,
+      0,
+      (-24 / Math.sqrt(2)) * ORBIT_SPACING,
+    ],
     size: 0.62,
     texture: neptuneMap,
     orbitSpeed: 0.015,
