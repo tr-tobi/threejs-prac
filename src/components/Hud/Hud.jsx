@@ -15,17 +15,15 @@ export default function Hud({
   handlePlanetSelect,
   isPaused,
   onToggleMotion,
-  setPlayingGame,
   playingGame,
+  nextPlanetIndex,
+  placedPlanets,
+  gameMessage,
   draggingPlanetIndex,
   dragPosition,
   onStartDrag,
+  onToggleGame,
 }) {
-
-    const handleGameButton = () => {
-      setPlayingGame(!playingGame);
-      handleReturnToSun();
-    }
 
   return (
     <>
@@ -48,6 +46,12 @@ export default function Hud({
         >
           {planetData[draggingPlanetIndex].name}
         </div>}
+      {playingGame && (
+        <div className={styles.gameStatus} aria-live="polite">
+          <p>{placedPlanets.length} / {planetData.length} planets placed</p>
+          <p>{gameMessage || `Place ${planetData[nextPlanetIndex]?.name}.`}</p>
+        </div>
+      )}
       <div className={styles.planetNavigation}>
         <button
           onClick={handlePreviousPlanet}
@@ -81,7 +85,7 @@ export default function Hud({
       </div>
       <div className={styles.playGame}>
         <button
-          onClick={handleGameButton}
+          onClick={onToggleGame}
         >
           {playingGame ? "Quit Game" : "Start Game"}
         </button>

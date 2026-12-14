@@ -12,6 +12,8 @@ import { Moon } from "./components/Moon";
 import { CameraFollower } from "./components/CameraFollower";
 import { Sun } from "./components/Sun";
 import { Planet } from "./components/Planet";
+import { DropController } from "./components/DropController";
+import { PlacedPlanet } from "./components/PlacedPlanet";
 import Hud from "./components/Hud/Hud";
 import LoadingScreen from "./components/Hud/LoadingScreen";
 import { selectPlanet } from "./apiCalls";
@@ -60,6 +62,10 @@ function App() {
   const [playingGame, setPlayingGame] = useState(false);
   const [draggingPlanetIndex, setDraggingPlanetIndex] = useState(-1);
   const [dragPosition, setDragPosition] = useState(null);
+  const [dropRequest, setDropRequest] = useState(null);
+  const [nextPlanetIndex, setNextPlanetIndex] = useState(0);
+  const [placedPlanets, setPlacedPlanets] = useState([]);
+  const [gameMessage, setGameMessage] = useState("");
   const activePointerId = useRef(null);
 
   const handleDragStart = (index, event) => {
@@ -83,7 +89,7 @@ function App() {
     const handlePointerUp = (event) => {
       if (event.pointerId !== pointerId) return;
 
-      console.log({
+      setDropRequest({
         planetIndex: draggingPlanetIndex,
         clientX: event.clientX,
         clientY: event.clientY,
@@ -111,6 +117,53 @@ function App() {
       window.removeEventListener("pointercancel", handlePointerCancel);
     };
   }, [draggingPlanetIndex]);
+
+  const handleSceneDrop = useCallback(({ planetIndex: droppedPlanetIndex, point }) => {
+    setDropRequest(null);
+
+    if (!point) {
+      setGameMessage("Drop the planet over the solar system.");
+      return;
+    }
+
+    if (nextPlanetIndex >= planetData.length) {
+      setGameMessage("You placed every planet. Solar system complete!");
+      return;
+    }
+
+    const planet = planetData[droppedPlanetIndex];
+    if (!planet) {
+      setGameMessage("That planet could not be identified. Try again.");
+      return;
+    }
+
+    if (droppedPlanetIndex !== nextPlanetIndex) {
+      setGameMessage(`Place ${planetData[nextPlanetIndex].name} next.`);
+      return;
+    }
+
+    const targetRadius = Math.hypot(planet.position[0], planet.position[2]);
+    const dropRadius = Math.hypot(point.x, point.z);
+    const orbitTolerance = 0.7;
+
+    if (Math.abs(dropRadius - targetRadius) >= orbitTolerance) {
+      setGameMessage(`That is not ${planet.name}'s orbit. Try again.`);
+      return;
+    }
+
+    setPlacedPlanets((currentPlanets) => [
+      ...currentPlanets,
+      { planetIndex: droppedPlanetIndex, position: point },
+    ]);
+
+    const followingPlanetIndex = droppedPlanetIndex + 1;
+    setNextPlanetIndex(followingPlanetIndex);
+    setGameMessage(
+      followingPlanetIndex === planetData.length
+        ? "You placed every planet. Solar system complete!"
+        : `${planet.name} is placed. Now place ${planetData[followingPlanetIndex].name}.`,
+    );
+  }, [nextPlanetIndex]);
 
   const registerPlanetMesh = useCallback((index, mesh) => {
     planetMeshes.current[index] = mesh;
@@ -143,6 +196,17 @@ function App() {
     setFocusedPlanet(sunMeshRef.current);
     setPlanetIndex(-1);
     setCurrentPlanet([]);
+  };
+
+  const handleToggleGame = () => {
+    const startingGame = !playingGame;
+    setPlayingGame(startingGame);
+    setPlacedPlanets([]);
+    setNextPlanetIndex(0);
+    setGameMessage(
+      startingGame ? `Place ${planetData[0].name} on its orbit.` : "",
+    );
+    handleReturnToSun();
   };
 
   return (
@@ -195,6 +259,13 @@ function App() {
               {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
             </Planet>
           ))}
+          {placedPlanets.map(({ planetIndex: placedPlanetIndex, position }) => (
+            <PlacedPlanet
+              key={planetData[placedPlanetIndex].name}
+              planet={planetData[placedPlanetIndex]}
+              position={position}
+            />
+          ))}
           <CameraFollower target={focusedPlanet} controlsRef={controlsRef} />
           <MovingStars />
           <OrbitControls
@@ -208,6 +279,10 @@ function App() {
             makeDefault
           />
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
+          <DropController
+            dropRequest={dropRequest}
+            onDrop={handleSceneDrop}
+          />
         </Canvas>
         <Hud
           planetIndex={planetIndex}
@@ -217,11 +292,14 @@ function App() {
           handleReturnToSun={handleReturnToSun}
           handlePlanetSelect={handlePlanetSelect}
           isPaused={isPaused}
-          setPlayingGame={setPlayingGame}
           playingGame={playingGame}
+          nextPlanetIndex={nextPlanetIndex}
+          placedPlanets={placedPlanets}
+          gameMessage={gameMessage}
           draggingPlanetIndex={draggingPlanetIndex}
           dragPosition={dragPosition}
           onStartDrag={handleDragStart}
+          onToggleGame={handleToggleGame}
           onToggleMotion={() => setIsPaused((paused) => !paused)}
         />
         <SceneLoadingScreen />
