@@ -6,29 +6,34 @@ export default function PlanetCard({ currentPlanet }) {
       className={styles.planetCard}
       style={{ display: currentPlanet.length === 0 ? "none" : "block" }}
     >
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Name:</span>{" "}
-        {currentPlanet[0]?.name || "Neptune"}
+        <span>{currentPlanet[0]?.name || "Neptune"}</span>
       </h3>
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Mass:</span>{" "}
-        {currentPlanet[0]?.mass || 0.0537} Jupiter Masses
+        <span>{currentPlanet[0]?.mass || 0.0537} Jupiter Masses</span>
+        
       </h3>
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Period:</span>{" "}
-        {currentPlanet[0]?.period || 59800}
+        <span>{currentPlanet[0]?.period || 59800}</span>
+        
       </h3>
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Semi Major Axis:</span>{" "}
-        {currentPlanet[0]?.semi_major_axis || 30.07} AU
+        <span>{currentPlanet[0]?.semi_major_axis || 30.07} AU</span>
+        
       </h3>
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Temperature:</span>{" "}
-        {currentPlanet[0]?.temperature || 72} Kelvin
+        <span>{currentPlanet[0]?.temperature || 72} Kelvin</span>
+        
       </h3>
-      <h3>
+      <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Distance From Earth:</span>{" "}
-        {currentPlanet[0]?.distance_light_year || 0.000478} light-years
+        <span>{currentPlanet[0]?.distance_light_year || 0.000478} light-years</span>
+        
       </h3>
     </div>
   );

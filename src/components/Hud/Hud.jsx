@@ -16,7 +16,7 @@ export default function Hud({
   isPaused,
   onToggleMotion,
   playingGame,
-  nextPlanetIndex,
+  nextPlanetName,
   placedPlanets,
   gameMessage,
   draggingPlanetIndex,
@@ -49,7 +49,7 @@ export default function Hud({
       {playingGame && (
         <div className={styles.gameStatus} aria-live="polite">
           <p>{placedPlanets.length} / {planetData.length} planets placed</p>
-          <p>{gameMessage || `Place ${planetData[nextPlanetIndex]?.name}.`}</p>
+          <p>{gameMessage || (nextPlanetName ? `Place ${nextPlanetName}.` : "Complete!")}</p>
         </div>
       )}
       <div className={styles.planetNavigation}>

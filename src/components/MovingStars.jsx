@@ -13,11 +13,5 @@ export function MovingStars() {
     }
   });
 
-  return <Stars radius={50} count={5000} factor={4} fade />;
-}
-
-{/** 
-  Play/Pause controls
-  Create loading Screen
-  */
+  return <Stars radius={100} count={5000} factor={4} fade />;
 }

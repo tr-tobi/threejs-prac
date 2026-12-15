@@ -19,6 +19,7 @@ import Hud from "./components/Hud/Hud";
 import LoadingScreen from "./components/Hud/LoadingScreen";
 import { selectPlanet } from "./apiCalls";
 import "./App.css";
+import MilkyWayBackground from "./components/MilkyWayBackground";
 
 function SceneLoadingScreen() {
   const { active, errors, loaded, progress, total } = useProgress();
@@ -52,6 +53,17 @@ function SceneLoadingScreen() {
   );
 }
 
+function createRandomPlanetOrder() {
+  const order = planetData.map((_, index) => index);
+
+  for (let index = order.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+  }
+
+  return order;
+}
+
 function App() {
   const [focusedPlanet, setFocusedPlanet] = useState(null);
   const controlsRef = useRef(null);
@@ -64,7 +76,10 @@ function App() {
   const [draggingPlanetIndex, setDraggingPlanetIndex] = useState(-1);
   const [dragPosition, setDragPosition] = useState(null);
   const [dropRequest, setDropRequest] = useState(null);
-  const [nextPlanetIndex, setNextPlanetIndex] = useState(0);
+  const [planetOrder, setPlanetOrder] = useState(() =>
+    planetData.map((_, index) => index),
+  );
+  const [nextPlanetOrderPosition, setNextPlanetOrderPosition] = useState(0);
   const [placedPlanets, setPlacedPlanets] = useState([]);
   const [gameMessage, setGameMessage] = useState("");
   const activePointerId = useRef(null);
@@ -127,7 +142,7 @@ function App() {
       return;
     }
 
-    if (nextPlanetIndex >= planetData.length) {
+    if (nextPlanetOrderPosition >= planetOrder.length) {
       setGameMessage("You placed every planet. Solar system complete!");
       return;
     }
@@ -138,8 +153,9 @@ function App() {
       return;
     }
 
-    if (droppedPlanetIndex !== nextPlanetIndex) {
-      setGameMessage(`Place ${planetData[nextPlanetIndex].name} next.`);
+    const expectedPlanetIndex = planetOrder[nextPlanetOrderPosition];
+    if (droppedPlanetIndex !== expectedPlanetIndex) {
+      setGameMessage(`Place ${planetData[expectedPlanetIndex].name} next.`);
       return;
     }
 
@@ -157,14 +173,14 @@ function App() {
       { planetIndex: droppedPlanetIndex, position: point },
     ]);
 
-    const followingPlanetIndex = droppedPlanetIndex + 1;
-    setNextPlanetIndex(followingPlanetIndex);
+    const followingOrderPosition = nextPlanetOrderPosition + 1;
+    setNextPlanetOrderPosition(followingOrderPosition);
     setGameMessage(
-      followingPlanetIndex === planetData.length
+      followingOrderPosition === planetOrder.length
         ? "You placed every planet. Solar system complete!"
-        : `${planet.name} is placed. Now place ${planetData[followingPlanetIndex].name}.`,
+        : `${planet.name} is placed. Now place ${planetData[planetOrder[followingOrderPosition]].name}.`,
     );
-  }, [nextPlanetIndex]);
+  }, [nextPlanetOrderPosition, planetOrder]);
 
   const registerPlanetMesh = useCallback((index, mesh) => {
     planetMeshes.current[index] = mesh;
@@ -203,10 +219,16 @@ function App() {
     const startingGame = !playingGame;
     setPlayingGame(startingGame);
     setPlacedPlanets([]);
-    setNextPlanetIndex(0);
-    setGameMessage(
-      startingGame ? `Place ${planetData[0].name} on its orbit.` : "",
-    );
+    setNextPlanetOrderPosition(0);
+
+    if (startingGame) {
+      const newOrder = createRandomPlanetOrder();
+      setPlanetOrder(newOrder);
+      setGameMessage(`Place ${planetData[newOrder[0]].name} on its orbit.`);
+    } else {
+      setGameMessage("");
+    }
+
     handleReturnToSun();
   };
 
@@ -234,6 +256,7 @@ function App() {
               scale={[5, 5, 1]}
             />
           </Environment>
+          <MilkyWayBackground controlsRef={controlsRef}/>
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
             <LensFlare lensPosition={[0, 0, 0]} opacity={0.2} secondaryGhosts={true} ghostScale={0.5} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
@@ -276,7 +299,7 @@ function App() {
             enablePan={false}
             minPolarAngle={0.2}
             maxPolarAngle={Math.PI / 2 - 0.1}
-            maxDistance={70}
+            maxDistance={800}
             minDistance={5}
             makeDefault
           />
@@ -295,7 +318,11 @@ function App() {
           handlePlanetSelect={handlePlanetSelect}
           isPaused={isPaused}
           playingGame={playingGame}
-          nextPlanetIndex={nextPlanetIndex}
+          nextPlanetName={
+            planetOrder[nextPlanetOrderPosition] === undefined
+              ? null
+              : planetData[planetOrder[nextPlanetOrderPosition]].name
+          }
           placedPlanets={placedPlanets}
           gameMessage={gameMessage}
           draggingPlanetIndex={draggingPlanetIndex}

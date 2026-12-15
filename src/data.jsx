@@ -6,6 +6,9 @@ import jupiterMap from "./assets/jupitermap.png";
 import saturnMap from "./assets/saturnmap.png";
 import uranusMap from "./assets/uranusmap.jpg";
 import neptuneMap from "./assets/neptunemap.jpg";
+import milkyway from "./assets/milkyway.jpg";
+
+export const milkywayPan = milkyway;
 
 const ORBIT_SPACING = 2;
 
