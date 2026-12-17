@@ -5,7 +5,7 @@ import {
 } from "@react-three/drei";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { planetData } from "./data";
-import { EffectComposer, TiltShift, LensFlare } from "@react-three/postprocessing";
+import { EffectComposer, TiltShift } from "@react-three/postprocessing";
 import { BlendFunction, KernelSize } from "postprocessing";
 import { MovingStars } from "./components/MovingStars";
 import { Moon } from "./components/Moon";
@@ -15,11 +15,12 @@ import { Planet } from "./components/Planet";
 import { AsteroidBelt } from "./components/AsteroidBelt";
 import { DropController } from "./components/DropController";
 import { PlacedPlanet } from "./components/PlacedPlanet";
+import { DistanceFadedLensFlare } from "./components/DistanceFadedLensFlare";
 import Hud from "./components/Hud/Hud";
 import LoadingScreen from "./components/Hud/LoadingScreen";
 import { selectPlanet } from "./apiCalls";
 import "./App.css";
-import MilkyWayBackground from "./components/MilkyWayBackground";
+import MilkyWayPlane from "./MilkyWayPlane";
 
 function SceneLoadingScreen() {
   const { active, errors, loaded, progress, total } = useProgress();
@@ -234,8 +235,12 @@ function App() {
 
   return (
     <div id="center">
-        <Canvas shadows camera={{ position: [24, 6, 24], fov: 75 }}>
+        <Canvas
+          shadows
+          camera={{ position: [24, 6, 24], fov: 75, near: 0.1, far: 3000 }}
+        >
           <color attach="background" args={["#000000"]} />
+          <fog attach="fog" args={["#000000", 120, 350]} />
           <ambientLight intensity={0.15} />
           <pointLight
             color="white"
@@ -256,10 +261,20 @@ function App() {
               scale={[5, 5, 1]}
             />
           </Environment>
-          <MilkyWayBackground controlsRef={controlsRef}/>
+          <MilkyWayPlane />
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
-            <LensFlare lensPosition={[0, 0, 0]} opacity={0.2} secondaryGhosts={true} ghostScale={0.5} aditionalStreaks={true} starBurst={false} haloScale={0.5} glareSize={0.4}/>
+            <DistanceFadedLensFlare
+              lensPosition={[0, 0, 0]}
+              strength={0.2}
+              opacity={0.1}
+              secondaryGhosts={true}
+              ghostScale={0.2}
+              aditionalStreaks={true}
+              starBurst={false}
+              haloScale={0.2}
+              glareSize={0.08}
+            />
             <TiltShift
               blendFunction={BlendFunction.ADD}
               offset={0}

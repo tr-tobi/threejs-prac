@@ -13,5 +13,5 @@ export function MovingStars() {
     }
   });
 
-  return <Stars radius={100} count={5000} factor={4} fade />;
+  return <Stars radius={400} count={7000} factor={10} fade />;
 }

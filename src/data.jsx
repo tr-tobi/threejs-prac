@@ -7,8 +7,10 @@ import saturnMap from "./assets/saturnmap.png";
 import uranusMap from "./assets/uranusmap.jpg";
 import neptuneMap from "./assets/neptunemap.jpg";
 import milkyway from "./assets/milkyway.jpg";
+import milkyway2 from "./assets/milkywayPlane.png";
 
 export const milkywayPan = milkyway;
+export const milkywayPlane = milkyway2;
 
 const ORBIT_SPACING = 2;
 

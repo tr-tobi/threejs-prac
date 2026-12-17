@@ -10,6 +10,7 @@ import { useCallback, useRef, useMemo, useState } from "react";
 import { extend, useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
 import * as THREE from "three";
+import { getSolarSystemOpacity } from "./solarSystemFade";
 
 const FresnelMaterial = shaderMaterial(
   {
@@ -62,6 +63,10 @@ export function Planet({
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const matRef = useRef();
+  const bodyMaterialRef = useRef(null);
+  const labelRef = useRef(null);
+  const ringMaterialRef = useRef(null);
+  const orbitLineRef = useRef(null);
   const [hovered, setHovered] = useState();
   useCursor(hovered /*'pointer', 'auto', document.body*/);
   const planetIndex = planetData.indexOf(planet);
@@ -94,15 +99,24 @@ export function Planet({
   };
 
   useFrame((state, delta) => {
+    const opacity = getSolarSystemOpacity(state.camera.position.length());
+    if (bodyMaterialRef.current) bodyMaterialRef.current.opacity = opacity;
+    if (labelRef.current?.material) {
+      labelRef.current.material.transparent = true;
+      labelRef.current.material.opacity = opacity;
+    }
+    if (ringMaterialRef.current) ringMaterialRef.current.opacity = opacity;
+    if (orbitLineRef.current?.material) {
+      orbitLineRef.current.material.opacity = opacity;
+    }
+    if (matRef.current) {
+      matRef.current.uIntensity =
+        (1.4 + Math.sin(state.clock.elapsedTime * 2) * 0.25) * opacity;
+    }
+
     if (isPaused || playingGame) return;
     meshRef.current.rotation.y += planet.rotationSpeed * delta;
     orbitRef.current.rotation.y += planet.orbitSpeed * delta;
-  });
-
-  useFrame(({ clock }) => {
-    if (matRef.current) {
-      matRef.current.uIntensity = 1.4 + Math.sin(clock.elapsedTime * 2) * 0.25;
-    }
   });
 
   return (
@@ -118,15 +132,17 @@ export function Planet({
         >
           <sphereGeometry args={[planet.size, 32, 32]} />
           <meshPhysicalMaterial
+            ref={bodyMaterialRef}
             map={colorMap}
             side={THREE.DoubleSide}
+            transparent
             metalness={0}
             roughness={0.7}
             clearcoat={0.1}
             clearcoatRoughness={0.5}
           />
           <Billboard position={[0, planet.size + 0.3, 0]}>
-            <Text fontSize={0.3}>{planet.name}</Text>
+            <Text ref={labelRef} fontSize={0.3}>{planet.name}</Text>
           </Billboard>
         </mesh>
         <mesh position={planet.position} receiveShadow>
@@ -145,12 +161,23 @@ export function Planet({
         planet.name === "Uranus" ? (
           <mesh position={planet.position} rotation={[-Math.PI / 2, 100, 5]}>
             <ringGeometry args={[planet.size + 0.1, planet.size + 0.5, 32]} />
-            <meshStandardMaterial color="white" side={THREE.DoubleSide} />
+            <meshStandardMaterial
+              ref={ringMaterialRef}
+              color="white"
+              side={THREE.DoubleSide}
+              transparent
+            />
           </mesh>
         ) : null}
         {children}
       </group>
-      <Line points={points} color="white" lineWidth={0.3} />
+      <Line
+        ref={orbitLineRef}
+        points={points}
+        color="white"
+        lineWidth={0.3}
+        transparent
+      />
     </>
   );
 }
