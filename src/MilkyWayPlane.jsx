@@ -32,6 +32,7 @@ export default function MilkyWayPlane() {
         opacity={0}
         depthWrite={false}
         fog={false}
+        side={THREE.DoubleSide}
       />
     </mesh>
   );
