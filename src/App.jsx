@@ -20,7 +20,7 @@ import Hud from "./components/Hud/Hud";
 import LoadingScreen from "./components/Hud/LoadingScreen";
 import { selectPlanet } from "./apiCalls";
 import "./App.css";
-import MilkyWayPlane from "./MilkyWayPlane";
+import MilkyWayPlane from "./components/MilkyWayPlane";
 
 function SceneLoadingScreen() {
   const { active, errors, loaded, progress, total } = useProgress();
@@ -263,7 +263,7 @@ function App() {
               scale={[5, 5, 1]}
             />
           </Environment>
-          <MilkyWayPlane />
+          <MilkyWayPlane value={value}/>
           <Sun sunMeshRef={sunMeshRef} />
           <EffectComposer multisampling={4}>
             <DistanceFadedLensFlare
@@ -301,7 +301,7 @@ function App() {
               {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
             </Planet>
           ))}
-          <AsteroidBelt />
+          <AsteroidBelt value={value}/>
           {placedPlanets.map(({ planetIndex: placedPlanetIndex, position }) => (
             <PlacedPlanet
               key={planetData[placedPlanetIndex].name}

@@ -93,7 +93,7 @@ export default function Hud({
           {playingGame ? "Quit Game" : "Start Game"}
         </button>
       </div>
-      <OrbitSpeedController value={value} setValue={setValue}/>
+      <OrbitSpeedController value={value} setValue={setValue} playingGame={playingGame}/>
     </>
   );
 }

@@ -1,15 +1,19 @@
 .card {
     display: flex;
+    flex-direction: row;
     background-color: rgba(33, 33, 150, 0.5);
     border: 1px solid yellow;
     position: absolute;
-    bottom: 20px;
+    bottom: 300px;
+    left: 10px;
     gap: 1rem;
     padding: 1rem;
     border-radius: 50px;
+    align-items: center;
 }
 
 .card > h2 {
     color: white;
     font-family: "Orbitron";
+    font-size: 0.9rem;
 }

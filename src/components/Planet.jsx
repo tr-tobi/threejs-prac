@@ -101,7 +101,7 @@ export function Planet({
   };
 
   useEffect(() => {
-    multiplierRef.current = value
+    multiplierRef.current = value;
   }, [value])
 
   useFrame((state, delta) => {
@@ -121,7 +121,7 @@ export function Planet({
     }
 
     if (isPaused || playingGame) return;
-    meshRef.current.rotation.y += planet.rotationSpeed * delta;
+    meshRef.current.rotation.y += (planet.rotationSpeed * multiplierRef.current) * delta;
     orbitRef.current.rotation.y += (planet.orbitSpeed * multiplierRef.current) * delta;
   });
 
