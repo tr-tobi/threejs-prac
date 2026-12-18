@@ -3,7 +3,7 @@ import { milkywayPlane } from "./data";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { getSolarSystemOpacity } from "./components/solarSystemFade";
+import { getSolarSystemOpacity } from "./data";
 
 export default function MilkyWayPlane() {
   const colorMap = useTexture(milkywayPlane);

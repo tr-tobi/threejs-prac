@@ -8,9 +8,14 @@ import uranusMap from "./assets/uranusmap.jpg";
 import neptuneMap from "./assets/neptunemap.jpg";
 import milkyway from "./assets/milkyway.jpg";
 import milkyway2 from "./assets/milkywayPlane.png";
-
 export const milkywayPan = milkyway;
 export const milkywayPlane = milkyway2;
+
+import { MathUtils } from "three";
+
+
+export const SOLAR_SYSTEM_FADE_START = 120;
+export const SOLAR_SYSTEM_FADE_END = 350;
 
 const ORBIT_SPACING = 2;
 
@@ -107,3 +112,10 @@ export const planetData = [
   },
 ];
 
+export function getSolarSystemOpacity(cameraDistance) {
+  return 1 - MathUtils.smoothstep(
+    cameraDistance,
+    SOLAR_SYSTEM_FADE_START,
+    SOLAR_SYSTEM_FADE_END,
+  )
+}

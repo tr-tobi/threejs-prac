@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { LensFlare } from "@react-three/postprocessing";
 import { useRef } from "react";
-import { getSolarSystemOpacity } from "./solarSystemFade";
+import { getSolarSystemOpacity } from "../data";
 
 export function DistanceFadedLensFlare({ strength = 0.2, ...props }) {
   const effectRef = useRef(null);

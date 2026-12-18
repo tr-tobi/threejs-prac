@@ -10,7 +10,7 @@ import { useCallback, useRef, useMemo, useState } from "react";
 import { extend, useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
 import * as THREE from "three";
-import { getSolarSystemOpacity } from "./solarSystemFade";
+import { getSolarSystemOpacity } from "../data";
 
 const FresnelMaterial = shaderMaterial(
   {

@@ -2,7 +2,7 @@ import { Billboard, Text, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import { getSolarSystemOpacity } from "./solarSystemFade";
+import { getSolarSystemOpacity } from "../data";
 
 export function PlacedPlanet({ planet, position }) {
   const colorMap = useTexture(planet.texture);
