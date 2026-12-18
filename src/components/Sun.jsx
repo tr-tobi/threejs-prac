@@ -2,14 +2,19 @@ import { useFrame } from "@react-three/fiber";
 import {  useTexture } from "@react-three/drei";
 import sunMap from "../assets/sunmap.jpg";
 import * as THREE from "three";
-import { lensflare } from "three/examples/jsm/tsl/display/LensflareNode.js";
+import { useEffect, useRef } from "react";
 
 
-export function Sun({ sunMeshRef }) {
+export function Sun({ sunMeshRef, value }) {
   const colorMap = useTexture(sunMap);
+  const multiplierRef = useRef(value)
+
+  useEffect(() => {
+    multiplierRef.current = value;
+  }, [value])
 
   useFrame((state, delta) => {
-    sunMeshRef.current.rotation.y += 0.38 * delta;
+    sunMeshRef.current.rotation.y += (0.38 * multiplierRef.current) * delta;
   });
   return (
     <mesh ref={sunMeshRef} position={[0, 0, 0]} userData={{ lensflare: 'no-occlusion' }}>

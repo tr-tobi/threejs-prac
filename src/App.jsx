@@ -264,7 +264,7 @@ function App() {
             />
           </Environment>
           <MilkyWayPlane value={value}/>
-          <Sun sunMeshRef={sunMeshRef} />
+          <Sun sunMeshRef={sunMeshRef} value={value}/>
           <EffectComposer multisampling={4}>
             <DistanceFadedLensFlare
               lensPosition={[0, 0, 0]}
