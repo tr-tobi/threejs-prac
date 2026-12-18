@@ -2,6 +2,7 @@ import styles from "./Hud.module.css";
 import PlanetCard from "./PlanetCard";
 import PlanetSelect from "./planetSelect";
 import { planetData } from "../../data";
+import OrbitSpeedController from "./OrbitSpeedController";
 
 //create a resources context
 
@@ -23,6 +24,8 @@ export default function Hud({
   dragPosition,
   onStartDrag,
   onToggleGame,
+  value,
+  setValue
 }) {
 
   return (
@@ -90,6 +93,7 @@ export default function Hud({
           {playingGame ? "Quit Game" : "Start Game"}
         </button>
       </div>
+      <OrbitSpeedController value={value} setValue={setValue}/>
     </>
   );
 }

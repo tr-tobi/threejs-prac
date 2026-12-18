@@ -84,6 +84,8 @@ function App() {
   const [placedPlanets, setPlacedPlanets] = useState([]);
   const [gameMessage, setGameMessage] = useState("");
   const activePointerId = useRef(null);
+  const[value, setValue] = useState(1);
+
 
   const handleDragStart = (index, event) => {
     if (activePointerId.current !== null) return;
@@ -293,6 +295,7 @@ function App() {
               onPlanetSelect={handlePlanetSelect}
               registerPlanetMesh={registerPlanetMesh}
               playingGame={playingGame}
+              value={value}
             >
               {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
               {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
@@ -342,6 +345,8 @@ function App() {
           gameMessage={gameMessage}
           draggingPlanetIndex={draggingPlanetIndex}
           dragPosition={dragPosition}
+          value={value}
+          setValue={setValue}
           onStartDrag={handleDragStart}
           onToggleGame={handleToggleGame}
           onToggleMotion={() => setIsPaused((paused) => !paused)}

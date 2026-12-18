@@ -6,7 +6,7 @@ import {
   Text,
   shaderMaterial,
 } from "@react-three/drei";
-import { useCallback, useRef, useMemo, useState } from "react";
+import { useCallback, useRef, useMemo, useState, useEffect } from "react";
 import { extend, useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
 import * as THREE from "three";
@@ -58,11 +58,13 @@ export function Planet({
   registerPlanetMesh,
   children,
   playingGame,
+  value,
 }) {
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const matRef = useRef();
+  const multiplierRef = useRef(value)
   const bodyMaterialRef = useRef(null);
   const labelRef = useRef(null);
   const ringMaterialRef = useRef(null);
@@ -98,6 +100,10 @@ export function Planet({
     onPlanetSelect(planetIndex);
   };
 
+  useEffect(() => {
+    multiplierRef.current = value
+  }, [value])
+
   useFrame((state, delta) => {
     const opacity = getSolarSystemOpacity(state.camera.position.length());
     if (bodyMaterialRef.current) bodyMaterialRef.current.opacity = opacity;
@@ -116,7 +122,7 @@ export function Planet({
 
     if (isPaused || playingGame) return;
     meshRef.current.rotation.y += planet.rotationSpeed * delta;
-    orbitRef.current.rotation.y += planet.orbitSpeed * delta;
+    orbitRef.current.rotation.y += (planet.orbitSpeed * multiplierRef.current) * delta;
   });
 
   return (
