@@ -3,42 +3,45 @@ import PlanetCard from "./PlanetCard";
 import PlanetSelect from "./planetSelect";
 import { planetData } from "../../data";
 import OrbitSpeedController from "./OrbitSpeedController";
+import { useResources } from "../../useResources";
 
-//create a resources context
-
-
-export default function Hud({
-  planetIndex,
-  currentPlanet,
-  handleNextPlanet,
-  handlePreviousPlanet,
-  handleReturnToSun,
-  handlePlanetSelect,
-  isPaused,
-  onToggleMotion,
-  playingGame,
-  nextPlanetName,
-  placedPlanets,
-  gameMessage,
-  draggingPlanetIndex,
-  dragPosition,
-  onStartDrag,
-  onToggleGame,
-  value,
-  setValue
-}) {
+export default function Hud() {
+  const {
+    planetIndex,
+    handleNextPlanet,
+    handlePreviousPlanet,
+    handleReturnToSun,
+    isPaused,
+    onToggleMotion,
+    playingGame,
+    nextPlanetName,
+    placedPlanets,
+    gameMessage,
+    draggingPlanetIndex,
+    dragPosition,
+    handleToggleGame,
+  } = useResources();
 
   return (
-    <>
-      <div className={styles.overlay}>
+    <div className={styles.hud}>
+      <header className={styles.header}>
         <h1 className={styles.title}>The Solar System</h1>
+        {planetIndex !== -1 && (
+          <div className={styles.sunNavigation}>
+            <button onClick={handleReturnToSun}>Return to Sun</button>
+          </div>
+        )}
+      </header>
+      <div className={styles.content}>
+        <PlanetSelect />
+        <PlanetCard />
+        {playingGame && (
+          <div className={styles.gameStatus} aria-live="polite">
+            <p>{placedPlanets.length} / {planetData.length} planets placed</p>
+            <p>{gameMessage || (nextPlanetName ? `Place ${nextPlanetName}.` : "Complete!")}</p>
+          </div>
+        )}
       </div>
-      <PlanetCard currentPlanet={currentPlanet}/>
-      <PlanetSelect
-        onPlanetSelect={handlePlanetSelect}
-        playingGame={playingGame}
-        onStartDrag={onStartDrag}
-      />
       {playingGame &&
         draggingPlanetIndex >= 0 &&
         dragPosition &&
@@ -49,51 +52,31 @@ export default function Hud({
         >
           {planetData[draggingPlanetIndex].name}
         </div>}
-      {playingGame && (
-        <div className={styles.gameStatus} aria-live="polite">
-          <p>{placedPlanets.length} / {planetData.length} planets placed</p>
-          <p>{gameMessage || (nextPlanetName ? `Place ${nextPlanetName}.` : "Complete!")}</p>
+      <div className={styles.controls}>
+        {planetIndex !== -1 && (
+          <div className={styles.planetNavigation}>
+            <button onClick={handlePreviousPlanet}>Previous Planet</button>
+            <button onClick={handleNextPlanet}>Next Planet</button>
+          </div>
+        )}
+        <div className={styles.actionControls}>
+          <div className={styles.simulationControl}>
+            <button
+              type="button"
+              onClick={onToggleMotion}
+              aria-pressed={isPaused}
+            >
+              {isPaused ? "Resume Planets" : "Pause Planets"}
+            </button>
+          </div>
+          <div className={styles.playGame}>
+            <button onClick={handleToggleGame}>
+              {playingGame ? "Quit Game" : "Start Game"}
+            </button>
+          </div>
+          <OrbitSpeedController />
         </div>
-      )}
-      <div className={styles.planetNavigation}>
-        <button
-          onClick={handlePreviousPlanet}
-          style={{ display: planetIndex === -1 ? "none" : "block" }}
-        >
-          Previous Planet
-        </button>
-        <button
-          onClick={handleNextPlanet}
-          style={{ display: planetIndex === -1 ? "none" : "block" }}
-        >
-          Next Planet
-        </button>
       </div>
-      <div className={styles.sunNavigation}>
-        <button
-          onClick={handleReturnToSun}
-          style={{ display: planetIndex === -1 ? "none" : "block" }}
-        >
-          Return to Sun
-        </button>
-      </div>
-      <div className={styles.simulationControl}>
-        <button
-          type="button"
-          onClick={onToggleMotion}
-          aria-pressed={isPaused}
-        >
-          {isPaused ? "Resume Planets" : "Pause Planets"}
-        </button>
-      </div>
-      <div className={styles.playGame}>
-        <button
-          onClick={onToggleGame}
-        >
-          {playingGame ? "Quit Game" : "Start Game"}
-        </button>
-      </div>
-      <OrbitSpeedController value={value} setValue={setValue} playingGame={playingGame}/>
-    </>
+    </div>
   );
 }

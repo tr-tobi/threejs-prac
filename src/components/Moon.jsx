@@ -5,9 +5,11 @@ import {
 } from "@react-three/drei";
 import { useRef, useMemo } from "react";
 import moonMap from "../assets/moonmap.png";
+import { useResources } from "../useResources";
 import * as THREE from "three";
 
-export function Moon({ position, scale, isPaused }) {
+export function Moon({ position, scale }) {
+  const { isPaused } = useResources();
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const colorMap = useTexture(moonMap);

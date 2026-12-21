@@ -9,6 +9,7 @@ import {
 import { useCallback, useRef, useMemo, useState, useEffect } from "react";
 import { extend, useFrame } from "@react-three/fiber";
 import { planetData } from "../data";
+import { useResources } from "../useResources";
 import * as THREE from "three";
 import { getSolarSystemOpacity } from "../data";
 
@@ -53,18 +54,20 @@ extend({ FresnelMaterial });
 
 export function Planet({
   planet,
-  isPaused,
-  onPlanetSelect,
-  registerPlanetMesh,
   children,
-  playingGame,
-  value,
 }) {
+  const {
+    isPaused,
+    handlePlanetSelect,
+    registerPlanetMesh,
+    playingGame,
+    orbitSpeed,
+  } = useResources();
   const colorMap = useTexture(planet.texture);
   const meshRef = useRef(null);
   const orbitRef = useRef(null);
   const matRef = useRef();
-  const multiplierRef = useRef(value)
+  const multiplierRef = useRef(orbitSpeed)
   const bodyMaterialRef = useRef(null);
   const labelRef = useRef(null);
   const ringMaterialRef = useRef(null);
@@ -97,12 +100,12 @@ export function Planet({
   }, [planet.position]);
 
   const handleCameraFocus = () => {
-    onPlanetSelect(planetIndex);
+    handlePlanetSelect(planetIndex);
   };
 
   useEffect(() => {
-    multiplierRef.current = value;
-  }, [value])
+    multiplierRef.current = orbitSpeed;
+  }, [orbitSpeed])
 
   useFrame((state, delta) => {
     const opacity = getSolarSystemOpacity(state.camera.position.length());

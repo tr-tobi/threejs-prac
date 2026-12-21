@@ -1,10 +1,13 @@
 import styles from './Hud.module.css'
+import { useResources } from "../../useResources";
 
-export default function PlanetCard({ currentPlanet }) {
+export default function PlanetCard() {
+  const { currentPlanet } = useResources();
+
   return (
     <div
       className={styles.planetCard}
-      style={{ display: currentPlanet.length === 0 ? "none" : "block" }}
+      style={{ display: currentPlanet.length === 0 ? "none" : "flex" }}
     >
       <h3 className={styles.cardItem}>
         <span className={styles.yellow}>Name:</span>{" "}

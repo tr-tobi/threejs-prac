@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
+import { useResources } from "../useResources";
 import * as THREE from "three";
 
-export function DropController({ dropRequest, onDrop }) {
+export function DropController() {
+  const { dropRequest, handleSceneDrop } = useResources();
   const { camera, gl, raycaster } = useThree();
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function DropController({ dropRequest, onDrop }) {
       clientY <= bounds.bottom;
 
     if (!isInsideCanvas || bounds.width === 0 || bounds.height === 0) {
-      onDrop({ planetIndex, point: null });
+      handleSceneDrop({ planetIndex, point: null });
       return;
     }
 
@@ -34,13 +36,13 @@ export function DropController({ dropRequest, onDrop }) {
       new THREE.Vector3(),
     );
 
-    onDrop({
+    handleSceneDrop({
       planetIndex,
       point: intersection
         ? { x: intersection.x, y: intersection.y, z: intersection.z }
         : null,
     });
-  }, [camera, dropRequest, gl, onDrop, raycaster]);
+  }, [camera, dropRequest, gl, handleSceneDrop, raycaster]);
 
   return null;
 }

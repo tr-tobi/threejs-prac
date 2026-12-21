@@ -18,6 +18,7 @@ import { PlacedPlanet } from "./components/PlacedPlanet";
 import { DistanceFadedLensFlare } from "./components/DistanceFadedLensFlare";
 import Hud from "./components/Hud/Hud";
 import LoadingScreen from "./components/Hud/LoadingScreen";
+import { ResourceProvider } from "./ResourceProvider";
 import { selectPlanet } from "./apiCalls";
 import "./App.css";
 import MilkyWayPlane from "./components/MilkyWayPlane";
@@ -84,7 +85,7 @@ function App() {
   const [placedPlanets, setPlacedPlanets] = useState([]);
   const [gameMessage, setGameMessage] = useState("");
   const activePointerId = useRef(null);
-  const[value, setValue] = useState(1);
+  const [orbitSpeed, setOrbitSpeed] = useState(1);
 
 
   const handleDragStart = (index, event) => {
@@ -235,8 +236,39 @@ function App() {
     handleReturnToSun();
   };
 
+  const nextPlanetName =
+    planetOrder[nextPlanetOrderPosition] === undefined
+      ? null
+      : planetData[planetOrder[nextPlanetOrderPosition]].name;
+
+  const resources = {
+    currentPlanet,
+    planetIndex,
+    isPaused,
+    onToggleMotion: () => setIsPaused((paused) => !paused),
+    playingGame,
+    nextPlanetName,
+    placedPlanets,
+    gameMessage,
+    draggingPlanetIndex,
+    dragPosition,
+    handleDragStart,
+    handleToggleGame,
+    handlePlanetSelect,
+    handleNextPlanet,
+    handlePreviousPlanet,
+    handleReturnToSun,
+    dropRequest,
+    handleSceneDrop,
+    registerPlanetMesh,
+    sunMeshRef,
+    orbitSpeed,
+    setOrbitSpeed,
+  };
+
   return (
-    <div id="center">
+    <ResourceProvider resources={resources}>
+      <div id="center">
         <Canvas
           shadows
           camera={{ position: [24, 6, 24], fov: 75, near: 0.1, far: 3000 }}
@@ -263,16 +295,16 @@ function App() {
               scale={[5, 5, 1]}
             />
           </Environment>
-          <MilkyWayPlane value={value}/>
-          <Sun sunMeshRef={sunMeshRef} value={value}/>
+          <MilkyWayPlane />
+          <Sun />
           <EffectComposer multisampling={4}>
             <DistanceFadedLensFlare
               lensPosition={[0, 0, 0]}
-              strength={0.2}
+              strength={0.05}
               opacity={0.1}
               secondaryGhosts={true}
               ghostScale={0.2}
-              aditionalStreaks={true}
+              aditionalStreaks={false}
               starBurst={false}
               haloScale={0.2}
               glareSize={0.08}
@@ -291,17 +323,12 @@ function App() {
             <Planet
               key={planet.name}
               planet={planet}
-              isPaused={isPaused}
-              onPlanetSelect={handlePlanetSelect}
-              registerPlanetMesh={registerPlanetMesh}
-              playingGame={playingGame}
-              value={value}
             >
-              {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
-              {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} isPaused={isPaused} />}
+              {planet.name === "Earth" && <Moon position={planet.position} scale={planet.scale} />}
+              {planet.name === "Mars" && <Moon position={planet.position} scale={planet.scale} />}
             </Planet>
           ))}
-          <AsteroidBelt value={value}/>
+          <AsteroidBelt />
           {placedPlanets.map(({ planetIndex: placedPlanetIndex, position }) => (
             <PlacedPlanet
               key={planetData[placedPlanetIndex].name}
@@ -322,37 +349,12 @@ function App() {
             makeDefault
           />
           <CameraShake intensity={0.4} maxPitch={0.2} maxRoll={0.2} maxYaw={0.2}/>
-          <DropController
-            dropRequest={dropRequest}
-            onDrop={handleSceneDrop}
-          />
+          <DropController />
         </Canvas>
-        <Hud
-          planetIndex={planetIndex}
-          currentPlanet={currentPlanet}
-          handleNextPlanet={handleNextPlanet}
-          handlePreviousPlanet={handlePreviousPlanet}
-          handleReturnToSun={handleReturnToSun}
-          handlePlanetSelect={handlePlanetSelect}
-          isPaused={isPaused}
-          playingGame={playingGame}
-          nextPlanetName={
-            planetOrder[nextPlanetOrderPosition] === undefined
-              ? null
-              : planetData[planetOrder[nextPlanetOrderPosition]].name
-          }
-          placedPlanets={placedPlanets}
-          gameMessage={gameMessage}
-          draggingPlanetIndex={draggingPlanetIndex}
-          dragPosition={dragPosition}
-          value={value}
-          setValue={setValue}
-          onStartDrag={handleDragStart}
-          onToggleGame={handleToggleGame}
-          onToggleMotion={() => setIsPaused((paused) => !paused)}
-        />
+        <Hud />
         <SceneLoadingScreen />
-    </div>
+      </div>
+    </ResourceProvider>
   );
 }
 

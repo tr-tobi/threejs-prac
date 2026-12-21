@@ -2,14 +2,16 @@ import { useTexture } from "@react-three/drei";
 import { milkywayPlane } from "../data";
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useResources } from "../useResources";
 import * as THREE from "three";
 import { getSolarSystemOpacity } from "../data";
 
-export default function MilkyWayPlane({ value }) {
+export default function MilkyWayPlane() {
+  const { orbitSpeed } = useResources();
   const colorMap = useTexture(milkywayPlane);
   const materialRef = useRef(null);
   const meshRef = useRef(null);
-  const mulitiplierRef = useRef(value)
+  const mulitiplierRef = useRef(orbitSpeed)
 
   useFrame(({ camera }) => {
     if (!materialRef.current) return;
@@ -23,8 +25,8 @@ export default function MilkyWayPlane({ value }) {
   })
 
   useEffect(() => {
-    mulitiplierRef.current = value
-  }, [value])
+    mulitiplierRef.current = orbitSpeed
+  }, [orbitSpeed])
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 15, 0]} ref={meshRef}>

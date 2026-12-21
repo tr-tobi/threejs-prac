@@ -1,6 +1,7 @@
 import { Instances, Instance } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import { planetData } from '../data';
+import { useResources } from '../useResources';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 
@@ -36,9 +37,10 @@ function randomFromSeed(seed) {
   return value - Math.floor(value);
 }
 
-export function AsteroidBelt({ value, count = 300 }) {
+export function AsteroidBelt({ count = 300 }) {
+    const { orbitSpeed } = useResources();
     const orbitRef = useRef(null)
-    const multiplierRef = useRef(value)
+    const multiplierRef = useRef(orbitSpeed)
 
     useFrame((state, delta) => {
         orbitRef.current.rotation.y += (0.084 * multiplierRef.current) * delta;
@@ -73,8 +75,8 @@ export function AsteroidBelt({ value, count = 300 }) {
   );
 
   useEffect(()=> {
-    multiplierRef.current = value;
-  },[value])
+    multiplierRef.current = orbitSpeed;
+  }, [orbitSpeed])
 
   return (
     <Instances limit={count} range={count} ref={orbitRef} position={[0, 0, 0]} receiveShadow>
