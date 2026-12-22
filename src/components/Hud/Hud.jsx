@@ -21,6 +21,7 @@ export default function Hud() {
     dragPosition,
     handleToggleGame,
   } = useResources();
+  const gameCompleted = playingGame && placedPlanets.length === planetData.length;
 
   return (
     <div className={styles.hud}>
@@ -77,6 +78,27 @@ export default function Hud() {
           <OrbitSpeedController />
         </div>
       </div>
+      {gameCompleted && (
+        <div className={styles.completionOverlay}>
+          <section
+            aria-labelledby="completion-title"
+            aria-modal="true"
+            className={styles.completionCard}
+            role="dialog"
+          >
+            <p className={styles.completionKicker}>Mission accomplished</p>
+            <h2 className={styles.completionTitle} id="completion-title">
+              Solar system complete!
+            </h2>
+            <p className={styles.completionMessage}>
+              You placed every planet in its correct orbit. Great work!
+            </p>
+            <button autoFocus onClick={handleToggleGame} type="button">
+              Return to Interactive System
+            </button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
